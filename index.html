@@ -274,7 +274,7 @@ async forgot(){const e=$("#ce").value.trim();G.em=e;G.cerr=!e;G.cmsg="Escreva se
 async newpw(){const w=$("#np").value;if(w.length<8){G.cerr=true;G.cmsg="Use uma senha com pelo menos 8 caracteres.";render();return}const{error}=await sb.auth.updateUser({password:w});G.cerr=!!error;G.cmsg=error?cerr(error):"Senha alterada.";if(!error)G.rec=false;render()},
 async login(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";G.cerr=false;const{error}=await sb.auth.signInWithPassword({email:e,password:w});if(error){G.cmsg=cerr(error);G.cerr=true}render()},
 async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";G.cerr=true;render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";G.cerr=true;render();return}
-  S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});G.cerr=!!error;G.cmsg=error?cerr(error):(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
+  S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});const dup=!error&&data.user&&data.user.identities&&!data.user.identities.length;G.cerr=!!(error||dup);G.cmsg=error?cerr(error):dup?"Este e-mail já tem conta. Use Entrar ou Esqueci a senha.":(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
 buy(v){G.buy=v;if(CFG.STRIPE)$("#pay").showModal();else return A.pay("mp")},
 portal(){G.buy="portal";return A.pay("stripe")},
 async pay(by){const v=G.buy;if(CFG.STRIPE&&v!=="portal")$("#pay").close();G.shop.msg="";G.cmsg="Abrindo o pagamento…";G.cerr=false;render();
@@ -362,7 +362,7 @@ function proBox(){const pr=CL.prices||{},br=x=>x?"R$ "+Number(x).toFixed(2).repl
   <button data-a="buy" data-v="mes">30 dias ${br(pr.mes)} (Pix ou cartão)</button>
   <button data-a="buy" data-v="anual">1 ano ${br(pr.anual)} (Pix ou cartão)</button>
   <button data-a="buy" data-v="creditos">50 gerações de IA avulsas ${br(pr.creditos)} (Pix ou cartão, não vencem)</button>${CFG.STRIPE?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
-const cerr=e=>/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
+const cerr=e=>/rate limit/i.test(e.message)?"Muitos e-mails enviados agora. Espere até uma hora e tente de novo.":/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
 function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
   const top=`<select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).filter(k=>k!=="cloud"||sb).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>`;
   if(cl)return `<div class="f"><h2>Sua IA</h2>${top}<p class="mut" style="margin:0">${U?`IA incluída na sua conta: ${CL.used} de ${CL.limit||"–"} gerações neste mês (plano ${esc(CL.plan||"grátis")}). Cada trecho de PDF conta como uma geração.`:"Entre na aba Entrar para usar a IA sem precisar de chave."}</p></div>`;
