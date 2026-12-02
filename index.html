@@ -274,7 +274,7 @@ async forgot(){const e=$("#ce").value.trim();G.em=e;G.cerr=!e;G.cmsg="Escreva se
 async newpw(){const w=$("#np").value;if(w.length<8){G.cerr=true;G.cmsg="Use uma senha com pelo menos 8 caracteres.";render();return}const{error}=await sb.auth.updateUser({password:w});G.cerr=!!error;G.cmsg=error?cerr(error):"Senha alterada.";if(!error)G.rec=false;render()},
 async login(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";G.cerr=false;const{error}=await sb.auth.signInWithPassword({email:e,password:w});if(error){G.cmsg=cerr(error);G.cerr=true}render()},
 async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";G.cerr=true;render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";G.cerr=true;render();return}
-  S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w});G.cerr=!!error;G.cmsg=error?cerr(error):(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
+  S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});G.cerr=!!error;G.cmsg=error?cerr(error):(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
 buy(v){G.buy=v;if(CFG.STRIPE)$("#pay").showModal();else return A.pay("mp")},
 portal(){G.buy="portal";return A.pay("stripe")},
 async pay(by){const v=G.buy;if(CFG.STRIPE&&v!=="portal")$("#pay").close();G.shop.msg="";G.cmsg="Abrindo o pagamento…";G.cerr=false;render();
