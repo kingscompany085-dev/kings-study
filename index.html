@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kings Study</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f5bea"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--sf:#fff;--ink:#14233b;--mut:#5b6b82;--ln:#d5dde8;--ac:#2f5bea;--acs:#e4ebff;--ok:#12806a;--bad:#c23b3b;--wn:#a86a10;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1826;--sf:#17243a;--ink:#e8eef8;--mut:#92a3bd;--ln:#27384f;--ac:#7b9bff;--acs:#1f2f55;--ok:#4fc3a6;--bad:#ef7b7b;--wn:#e0b25a}}
+:root[data-theme="dark"]{--bg:#0f1826;--sf:#17243a;--ink:#e8eef8;--mut:#92a3bd;--ln:#27384f;--ac:#7b9bff;--acs:#1f2f55;--ok:#4fc3a6;--bad:#ef7b7b;--wn:#e0b25a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+#app{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 26px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 14px}
+h2{font:600 22px/1.3 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st div{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+.st b{display:block;font-size:22px;line-height:1.2}.st span{font-size:12px;color:var(--mut)}
+nav{display:flex;gap:6px;margin:16px 0;overflow-x:auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:9px 14px;min-height:42px}
+button:hover{border-color:var(--ac)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+nav button{border-radius:999px;white-space:nowrap}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.on,:root:not([data-theme="light"]) .pri{color:#0f1826}}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+select,input,textarea{width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 12px}
+textarea{resize:vertical;min-height:84px}
+select{margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:36px 28px;min-height:260px;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;box-shadow:0 1px 0 var(--ln),0 10px 0 -4px var(--acs)}
+.fr{font:600 28px/1.35 "Source Serif 4",Georgia,serif;white-space:pre-wrap}
+.bk{font:500 22px/1.5 "Source Serif 4",Georgia,serif;white-space:pre-wrap;animation:rv .25s ease}
+@keyframes rv{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.bk{animation:none}}
+hr{border:0;border-top:1px solid var(--ln);width:100%;margin:22px 0}
+.hint,.mut,.cnt{color:var(--mut);font-size:14px}.hint{margin:24px 0 0}
+.prog{height:6px;background:var(--ln);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.cnt{margin:8px 0 14px}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.gr button{display:flex;flex-direction:column;align-items:center;padding:10px 4px}.gr small{color:var(--mut)}
+.g0 b{color:var(--bad)}.g1 b{color:var(--wn)}.g2 b{color:var(--ac)}.g3 b{color:var(--ok)}
+.empty{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:32px 20px;text-align:center}
+.tw{text-align:center}.chips{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.ring{position:relative;width:260px;max-width:80%;margin:0 auto}
+.ring svg{width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}.bg{stroke:var(--ln)}.fg{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.ti{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tm{font:600 52px/1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}.ti span{color:var(--mut)}
+.ctl{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.f{display:grid;gap:8px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px}
+.f h3{margin:0;font-size:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--ln);padding:10px 0}
+.li div{min-width:0}.li p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li button{min-height:34px;padding:4px 10px;color:var(--bad)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:8px 0 4px}
+.bars i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}.bars.k i{background:var(--ok)}
+.lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:20px}
+#ts{display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;cursor:pointer;z-index:5}
+.pv{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--sf);cursor:pointer}.pv input{width:auto;margin-top:5px}.pv p{margin:0}.pv .b{color:var(--mut)}.err{color:var(--bad);margin:0}.ok{color:var(--ok);margin:0}
+@media (max-width:480px){.st{grid-template-columns:repeat(2,1fr)}.fr{font-size:23px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const K="kingsstudy1";
+let S={cards:[],log:{},focus:{}};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.cfg=Object.assign({rem:false,time:"19:00",last:0,focusN:true},S.cfg||{});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tab="rev",deck="",queue=[],flip=false,seen=0,total=0,msg="";
+let F=25,T={mode:"foco",len:25,left:1500,end:0,run:false,done:0};
+let G={items:[],busy:false,err:"",ok:"",sel:{},sam:undefined,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8};
+
+function buildQ(){const d=day();queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;flip=false}
+function sched(c,q){let e=c.ease,iv,rp=c.rp;
+  if(q===0)return{iv:0,ease:Math.max(1.3,e-.2),rp:0};
+  e=Math.min(3,Math.max(1.3,e+[0,-.15,0,.15][q]));
+  if(rp===0)iv=[0,1,2,4][q];else if(rp===1)iv=[0,2,4,7][q];
+  else iv=Math.max(c.iv+1,Math.round(c.iv*(q===1?1.2:q===2?e:e*1.3)));
+  return{iv,ease:e,rp:rp+1}}
+const lbl=iv=>iv===0?"hoje":iv<30?iv+" d":iv<365?Math.round(iv/30)+" m":(iv/365).toFixed(1)+" a";
+function grade(q){const c=S.cards.find(x=>x.id===queue[0]);if(!c)return;const r=sched(c,q),d=day();
+  Object.assign(c,{iv:r.iv,ease:r.ease,rp:r.rp,due:d+r.iv});if(q===0)c.lapses=(c.lapses||0)+1;c.at=r.iv===0?Date.now()+6e5:atDay(d+r.iv);c.nt=0;
+  const L=S.log[d]||(S.log[d]={r:0,c:0});L.r++;if(q>0)L.c++;
+  const id=queue.shift();if(q===0)queue.push(id);else seen++;flip=false;save();render()}
+function stats(){const d=day();let st=0,x=S.log[d]&&S.log[d].r?d:d-1;while(S.log[x]&&S.log[x].r){st++;x--}
+  return{due:S.cards.filter(c=>c.due<=d).length,st}}
+const mk=(f,b,dk)=>({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),d:dk,f,b,ease:2.5,iv:0,rp:0,due:day(),lapses:0,at:Date.now(),nt:Date.now()});
+
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const off=()=>(565.5*(1-T.left/(T.len*60))).toFixed(1);
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(a.currentTime+.5)}catch(e){}}
+function finish(){T.run=false;if(S.cfg.focusN)notify(T.mode==="foco"?"Foco concluído":"Pausa encerrada",T.mode==="foco"?"Hora de uma pausa.":"Vamos voltar ao foco.");else beep();
+  if(T.mode==="foco"){S.focus[day()]=(S.focus[day()]||0)+T.len;T.done++;T.mode=T.done%4===0?"longa":"pausa";T.len=T.mode==="pausa"?5:15}
+  else{T.mode="foco";T.len=F}
+  T.left=T.len*60;save();render()}
+setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.round((T.end-Date.now())/1000));
+  const t=$("#tm"),r=$("#rg");if(t)t.textContent=fmt(T.left);if(r)r.setAttribute("stroke-dashoffset",off());
+  document.title=(T.run?fmt(T.left)+" · ":"")+"Kings Study";if(T.left===0)finish()},250);
+
+function toast(m){let t=$("#ts");if(!t){t=document.createElement("div");t.id="ts";t.setAttribute("role","status");t.addEventListener("click",()=>{t.style.display="none"});document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display="none"},9000)}
+function notify(t,b){toast(t+": "+b);try{if("Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}beep()}
+function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number);return d*864e5+new Date().getTimezoneOffset()*6e4+(h*60+m)*6e4}
+function fmtAt(t){const o=new Date(t),h=String(o.getHours()).padStart(2,"0")+":"+String(o.getMinutes()).padStart(2,"0"),df=Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)-day();return df<=0?"hoje "+h:df===1?"amanhã "+h:String(o.getDate()).padStart(2,"0")+"/"+String(o.getMonth()+1).padStart(2,"0")+" "+h}
+setInterval(()=>{if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+v[0].f.slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
+const emsg=e=>e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo.";
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
+  try{if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
+    const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();t+=tc.items.map(x=>x.str).join(" ")+"\n\n"}
+    t=t.replace(/[ \t]+/g," ").trim();if(t.length<200)throw "scan";
+    const ch=[];for(let i=0;i<t.length&&ch.length<6;i+=12000)ch.push(t.slice(i,i+12000));
+    G.pdf={name:f.name,pages:doc.numPages,chunks:ch,cut:t.length>72000};G.pst=""}
+  catch(e){G.perr=e==="scan"?"Não encontrei texto neste PDF. Ele parece ser escaneado (imagens). Use um PDF com texto selecionável.":"Não consegui ler este PDF. Tente outro arquivo.";G.pst=""}
+  render()}
+const views={
+rev(){const d=day(),ds=[...new Set(S.cards.map(c=>c.d).filter(Boolean))];
+  const sel=ds.length?`<select data-a="deck" aria-label="Baralho"><option value="">Todos os baralhos</option>${ds.map(x=>`<option ${x===deck?"selected":""}>${esc(x)}</option>`).join("")}</select>`:"";
+  if(!S.cards.length)return `<div class="empty"><h2>Comece com seu primeiro cartão</h2><p class="mut">Crie cartões na aba Cartões ou cole vários de uma vez.</p><button class="pri" data-a="tab" data-v="cards">Criar cartões</button></div>`;
+  if(!queue.length){const nx=S.cards.filter(c=>c.due>d&&(!deck||c.d===deck)).map(c=>c.due).sort((a,b)=>a-b)[0];
+    return sel+`<div class="empty"><h2>Revisão concluída</h2><p class="mut">${nx?`Próximo cartão em ${nx-d} ${nx-d===1?"dia":"dias"}.`:"Nenhum cartão agendado."}</p><button class="pri" data-a="tab" data-v="foco">Iniciar sessão de foco</button></div>`}
+  const c=S.cards.find(x=>x.id===queue[0]);
+  return sel+`<div class="prog"><i style="width:${Math.min(100,seen/total*100)}%"></i></div><p class="cnt">${seen} de ${total} · ${esc(c.d||"Sem baralho")}</p>
+  <div class="card" tabindex="0" role="button" data-a="flip"><div class="fr">${esc(c.f)}</div>${flip?`<hr><div class="bk">${esc(c.b)}</div>`:`<p class="hint">Toque ou aperte Espaço para ver a resposta</p>`}</div>
+  ${flip?`<div class="gr">${[0,1,2,3].map(q=>`<button class="g${q}" data-a="grade" data-v="${q}"><b>${["Errei","Difícil","Bom","Fácil"][q]}</b><small>${lbl(sched(c,q).iv)}</small></button>`).join("")}</div><p class="cnt" style="text-align:center">Atalhos: 1 a 4</p>`:""}`},
+foco(){const m={foco:"Foco",pausa:"Pausa curta",longa:"Pausa longa"}[T.mode];
+  return `<div class="tw"><div class="chips">${[15,25,50].map(n=>`<button class="${F===n?"on":""}" data-a="len" data-v="${n}">${n} min</button>`).join("")}</div>
+  <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="90"/><circle id="rg" class="fg" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="${off()}"/></svg><div class="ti"><div id="tm">${fmt(T.left)}</div><span>${m}</span></div></div>
+  <div class="ctl"><button class="pri" data-a="toggle">${T.run?"Pausar":"Iniciar"}</button><button data-a="reset">Reiniciar</button><button data-a="skip">Pular</button></div>
+  <p class="mut">${T.done} ciclos nesta sessão · ${S.focus[day()]||0} min de foco hoje. A cada 4 ciclos, pausa longa.</p></div>`},
+cards(){const ds=[...new Set(S.cards.map(c=>c.d).filter(Boolean))],d=day();
+  return `<div class="f"><h3>Novo cartão</h3><input id="nd" list="dl" placeholder="Baralho (ex.: Contabilidade)"><datalist id="dl">${ds.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  <div class="row"><textarea id="nf" placeholder="Frente (pergunta)"></textarea><textarea id="nb" placeholder="Verso (resposta)"></textarea></div><button class="pri" data-a="add">Adicionar cartão</button><p class="mut" style="margin:0">${msg}</p></div>
+  <div class="f"><h3>Colar vários</h3><textarea id="bk" placeholder="Uma linha por cartão: pergunta | resposta"></textarea><button data-a="bulk">Importar linhas no baralho acima</button></div>
+  <div class="f"><h3>Backup</h3><textarea id="bj" placeholder="Exporte para copiar seus dados, ou cole um backup aqui e importe."></textarea><div class="row"><button data-a="exp">Exportar</button><button data-a="imp">Importar backup</button></div></div>
+  <h2>Seus cartões (${S.cards.length})</h2>${S.cards.slice().reverse().slice(0,100).map(c=>`<div class="li"><div><p><b>${esc(c.f)}</b></p><p class="mut">${esc(c.d||"Sem baralho")} · ${c.due<=d?"para revisar":"em "+(c.due-d)+" d"}</p></div><button data-a="del" data-v="${c.id}" aria-label="Excluir cartão">Excluir</button></div>`).join("")}`},
+ia(){if(G.sam===null)return `<div class="empty"><h2>IA indisponível aqui</h2><p class="mut">Abra o app pelo link publicado no claude.ai, com a conta logada, para gerar cartões com IA.</p></div>`;
+  const k=G.items.length,n=Object.values(G.sel).filter(Boolean).length;
+  return `${aiBlock()}
+  <div class="f"><h3>Criar a partir de um PDF</h3><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${G.pdf.pages} páginas · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?"disabled":""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err">${esc(G.perr)}</p></div>
+  <div class="f"><h3>Gerar cartões com IA</h3><input id="gd" placeholder="Baralho (ex.: Mercado de capitais)" value="${esc(G.deck)}"><textarea id="gt" style="min-height:150px" placeholder="Cole suas anotações, um capítulo ou escreva só um tema (ex.: renda fixa, CDB e LCI).">${esc(G.txt)}</textarea>
+  <select id="gn" aria-label="Quantidade" style="margin:0">${[5,10,15,20].map(x=>`<option value="${x}" ${G.n===x?"selected":""}>${x} cartões</option>`).join("")}</select>
+  <button class="pri" data-a="gen" ${G.busy?"disabled":""}>${G.busy?"Gerando cartões…":"Gerar cartões"}</button><p class="err" aria-live="polite">${esc(G.err)}</p><p class="ok">${esc(G.ok)}</p></div>
+  ${k?`<h2>Revise antes de salvar</h2><p class="mut">Desmarque o que não quiser. Os cartões entram na revisão de hoje.</p>${G.items.map((x,i)=>`<label class="pv"><input type="checkbox" data-a="pick" data-v="${i}" ${G.sel[i]?"checked":""}><div><p><b>${esc(x.f)}</b></p><p class="b">${esc(x.b)}</p></div></label>`).join("")}<button class="pri" data-a="addsel" ${n?"":"disabled"}>Adicionar ${n} ${n===1?"cartão":"cartões"}</button>`:""}`},
+lem(){const c=S.cfg,p=("Notification"in window)?Notification.permission:"unsupported";const nw=Date.now(),up=S.cards.map(x=>({x,at:x.at||atDay(x.due)})).filter(y=>y.at>nw).sort((a,b)=>a.at-b.at).slice(0,6);
+  const pt={granted:"Ativadas",denied:"Bloqueadas pelo navegador",default:"Ainda não autorizadas",unsupported:"Não suportadas neste navegador"}[p];
+  return `<div class="f"><h3>Lembretes</h3><label class="pv"><input type="checkbox" data-a="cfg" data-v="rem" ${c.rem?"checked":""}><div><p><b>Lembrete por cartão</b></p><p class="b">Cada cartão avisa na sua própria data de revisão, definida pelo intervalo que você escolheu (1 d, 4 d, 3 m…). Cartão que você errou volta em 10 minutos.</p></div></label>
+  <p class="mut" style="margin:0">Horário dos lembretes nos dias de revisão</p><input type="time" id="rt" value="${esc(c.time)}" aria-label="Horário do lembrete">
+  <label class="pv"><input type="checkbox" data-a="cfg" data-v="focusN" ${c.focusN?"checked":""}><div><p><b>Aviso ao fim de cada ciclo de foco</b></p><p class="b">Som e notificação quando o foco ou a pausa terminar.</p></div></label></div>
+  <div class="f"><h3>Próximos lembretes</h3>${up.length?up.map(y=>`<div class="li"><div><p><b>${esc(y.x.f)}</b></p><p class="mut">${esc(y.x.d||"Sem baralho")}</p></div><span class="mut" style="white-space:nowrap">${fmtAt(y.at)}</span></div>`).join(""):`<p class="mut" style="margin:0">Nenhum lembrete agendado. Ao revisar um cartão, o próximo aviso dele aparece aqui.</p>`}</div>
+  <div class="f"><h3>Notificações do navegador</h3><p class="mut" style="margin:0">Status: ${pt}</p><div class="row"><button data-a="perm">Ativar notificações</button><button data-a="test">Enviar teste</button></div>
+  <p class="mut" style="margin:0">Os avisos funcionam enquanto esta página estiver aberta em uma aba, mesmo em segundo plano. Com a aba fechada, o app não consegue avisar. Se o navegador bloquear as notificações, o aviso aparece dentro do app, com som, e o título da aba mostra quantos cartões estão pendentes.</p></div>`},
+prog(){const d=day(),days=[...Array(14)].map((_,i)=>d-13+i);
+  const R=days.map(x=>(S.log[x]||{}).r||0),Fm=days.map(x=>S.focus[x]||0);
+  const bars=(a,k)=>`<div class="bars ${k}">${a.map(v=>`<i title="${v}" style="height:${v/Math.max(1,...a)*100}%"></i>`).join("")}</div><div class="lab"><span>14 dias atrás</span><span>hoje</span></div>`;
+  const tr=days.reduce((s,x)=>s+((S.log[x]||{}).r||0),0),tc=days.reduce((s,x)=>s+((S.log[x]||{}).c||0),0);
+  const mat=S.cards.filter(c=>c.iv>=21).length;
+  return `<h2>Revisões por dia</h2>${bars(R,"")}<h2>Minutos de foco por dia</h2>${bars(Fm,"k")}
+  <div class="st"><div><b>${tr}</b><span>revisões em 14 dias</span></div><div><b>${tr?Math.round(tc/tr*100)+"%":"–"}</b><span>acertos</span></div><div><b>${mat}</b><span>cartões maduros</span></div><div><b>${Fm.reduce((a,b)=>a+b,0)}</b><span>min de foco</span></div></div>`}
+};
+
+function render(){const{due,st}=stats();document.title=(due?"("+due+") ":"")+"Kings Study";
+  $("#app").innerHTML=`<h1>Kings Study</h1><div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div>
+  <nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"]].map(([k,n])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav><main>${views[tab]()}</main>`}
+
+const A={
+tab(v){tab=v;if(v==="rev")buildQ();render()},
+pick(v){G.sel[v]=!G.sel[v];render()},
+cfg(v){S.cfg[v]=!S.cfg[v];if(v==="rem"&&S.cfg.rem)S.cfg.last=0;save();render()},
+async perm(){try{if("Notification"in window)await Notification.requestPermission()}catch(e){}render()},
+test(){notify("Kings Study","Notificação de teste: tudo certo.")},
+saveai(){AI.model=$("#am").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
+delkey(){delete AI.keys[AI.prov];saveAI();G.aimsg="Chave apagada.";render()},
+async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
+  const all=[],sf=new Set();let tema="";const n=G.pdf.chunks.length;
+  try{for(let i=0;i<n;i++){G.pst=`Gerando cartões do trecho ${i+1} de ${n}…`;render();
+    const p=`Você é um assistente de estudo. Analise o trecho de um PDF de conteúdo abaixo.\n1) Identifique o tema principal em até 5 palavras.\n2) Crie exatamente ${G.pn} flashcards em português do Brasil sobre os conceitos mais importantes: uma ideia por cartão, pergunta objetiva na frente, resposta curta (até 2 frases) no verso, fiéis ao texto, sem repetir. Ignore sumário, cabeçalhos, rodapés e referências.\nResponda SOMENTE com JSON, sem texto extra: {"tema":"...","cards":[{"f":"pergunta","b":"resposta"}]}\n\nTRECHO:\n${G.pdf.chunks[i]}`;
+    const r=await G.sam(p),m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/),o=JSON.parse(m[0]);
+    if(!tema&&o.tema)tema=String(o.tema);
+    (o.cards||[]).forEach(x=>{if(x&&x.f&&x.b&&!sf.has(x.f)){sf.add(x.f);all.push({f:String(x.f),b:String(x.b)})}})}}
+  catch(e){G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
+  G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
+addsel(){const dk=G.deck;let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
+async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
+  if(G.txt.length<3){G.err="Cole um texto ou escreva um tema.";render();return}
+  G.busy=true;G.err="";G.items=[];render();
+  const p=`Você cria flashcards de estudo em português do Brasil.\nCrie exatamente ${G.n} cartões a partir do material abaixo.\nRegras: cada cartão testa uma única ideia; a frente é uma pergunta objetiva; o verso é uma resposta curta (no máximo 2 frases); não repita conteúdo; seja fiel ao material. Se o material for só um tema, use conhecimento confiável e evite números e datas incertos.\nResponda SOMENTE com um array JSON, sem texto extra: [{\"f\":\"pergunta\",\"b\":\"resposta\"}]\n\nMATERIAL:\n${G.txt.slice(0,12000)}`;
+  try{const r=await G.sam(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
+    G.items=a.filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f),b:String(x.b)}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0}
+  catch(e){G.err=e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo ou use um texto diferente."}
+  G.busy=false;render()},
+flip(){flip=true;render()},
+grade(v){grade(+v)},
+deck(v){deck=v;buildQ();render()},
+len(v){if(T.run)return;F=+v;if(T.mode==="foco"){T.len=F;T.left=F*60}render()},
+toggle(){if(T.run){T.run=false}else{T.run=true;T.end=Date.now()+T.left*1000}render()},
+reset(){T.run=false;T.left=T.len*60;render()},
+skip(){T.run=false;T.mode=T.mode==="foco"?"pausa":"foco";T.len=T.mode==="foco"?F:5;T.left=T.len*60;render()},
+add(){const f=$("#nf").value.trim(),b=$("#nb").value.trim(),dk=$("#nd").value.trim();
+  if(!f||!b){msg="Preencha frente e verso.";render();return}
+  S.cards.push(mk(f,b,dk));save();msg="Cartão adicionado.";render();$("#nd").value=dk},
+bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>l.split(/\s*[|;\t]\s*/)).filter(p=>p[0]&&p[1]);
+  L.forEach(p=>S.cards.push(mk(p[0].trim(),p[1].trim(),dk)));save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
+del(v){S.cards=S.cards.filter(c=>c.id!==v);save();render()},
+exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
+imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;S={cards:o.cards,log:o.log||{},focus:o.focus||{},cfg:S.cfg};save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
+};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});save();render()}});
+document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length)return;
+  if(!flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();A.flip()}
+  else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
+buildQ();render();
+const AIP={anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-2.0-flash"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
+let AI={prov:"anthropic",model:"claude-sonnet-5-5",url:"",keys:{}};
+try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o&&!AI.keys.anthropic)AI.keys.anthropic=o}catch(e){}
+const saveAI=()=>{try{localStorage.setItem("ks_ai",JSON.stringify(AI))}catch(e){}};
+function aiBlock(){const P=AIP,pv=AI.prov,ok=!!(AI.keys[pv]||pv==="custom");
+  return `<div class="f"><h3>Sua IA</h3><select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>
+  <input id="am" placeholder="Modelo (ex.: ${esc(P[pv].m||"nome do modelo")})" value="${esc(AI.model)}" aria-label="Modelo">
+  ${pv==="custom"?`<input id="au" placeholder="Endereço base (ex.: https://api.groq.com/openai/v1)" value="${esc(AI.url||"")}" aria-label="Endereço base">`:""}
+  <input id="ak" type="password" autocomplete="off" placeholder="${AI.keys[pv]?"Chave salva neste aparelho (deixe vazio para manter)":"Chave da API"+(pv==="custom"?" (opcional)":"")}" aria-label="Chave da API">
+  <div class="row"><button class="pri" data-a="saveai">Salvar</button><button data-a="delkey">Apagar chave</button></div>
+  <p class="mut" style="margin:0">${ok?"Pronto para gerar cartões.":"Informe a chave para usar a IA."} A chave fica só neste aparelho.</p><p class="ok">${esc(G.aimsg||"")}</p></div>`}
+async function aiCall(p){const pv=AI.prov,key=AI.keys[pv]||"",m=AI.model||AIP[pv].m;
+  if(!key&&pv!=="custom")throw{code:"not_granted"};
+  if(pv==="custom"&&!AI.url)throw{code:"err"};
+  let url,h={"content-type":"application/json"},b,pick;
+  if(pv==="anthropic"){url="https://api.anthropic.com/v1/messages";h["x-api-key"]=key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true";b={model:m,max_tokens:4000,messages:[{role:"user",content:p}]};pick=j=>j.content.map(x=>x.text||"").join("")}
+  else if(pv==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key);b={contents:[{parts:[{text:p}]}]};pick=j=>j.candidates[0].content.parts.map(x=>x.text||"").join("")}
+  else{url=(pv==="openai"?"https://api.openai.com/v1":pv==="openrouter"?"https://openrouter.ai/api/v1":AI.url.replace(/\/+$/,""))+"/chat/completions";if(key)h.authorization="Bearer "+key;b={model:m,messages:[{role:"user",content:p}]};pick=j=>j.choices[0].message.content}
+  let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){throw{code:"net"}}
+  if(r.status===401||r.status===403)throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"err",status:r.status};
+  const j=await r.json();return{text:pick(j)}}
+G.sam=aiCall;
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
