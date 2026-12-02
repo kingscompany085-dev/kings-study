@@ -110,7 +110,7 @@ function notify(t,b){toast(t+": "+b);try{if("Notification"in window&&Notificatio
 function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number);return d*864e5+new Date().getTimezoneOffset()*6e4+(h*60+m)*6e4}
 function fmtAt(t){const o=new Date(t),h=String(o.getHours()).padStart(2,"0")+":"+String(o.getMinutes()).padStart(2,"0"),df=Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)-day();return df<=0?"hoje "+h:df===1?"amanhã "+h:String(o.getDate()).padStart(2,"0")+"/"+String(o.getMonth()+1).padStart(2,"0")+" "+h}
 setInterval(()=>{if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+v[0].f.slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
-const emsg=e=>e&&e.code==="not_granted"?"Chave da API ausente ou inválida. Tente de novo e cole uma chave válida.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Tente de novo.";
+const emsg=e=>e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo.";
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
   try{if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
@@ -144,7 +144,8 @@ cards(){const ds=[...new Set(S.cards.map(c=>c.d).filter(Boolean))],d=day();
   <h2>Seus cartões (${S.cards.length})</h2>${S.cards.slice().reverse().slice(0,100).map(c=>`<div class="li"><div><p><b>${esc(c.f)}</b></p><p class="mut">${esc(c.d||"Sem baralho")} · ${c.due<=d?"para revisar":"em "+(c.due-d)+" d"}</p></div><button data-a="del" data-v="${c.id}" aria-label="Excluir cartão">Excluir</button></div>`).join("")}`},
 ia(){if(G.sam===null)return `<div class="empty"><h2>IA indisponível aqui</h2><p class="mut">Abra o app pelo link publicado no claude.ai, com a conta logada, para gerar cartões com IA.</p></div>`;
   const k=G.items.length,n=Object.values(G.sel).filter(Boolean).length;
-  return `<div class="f"><h3>Criar a partir de um PDF</h3><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${G.pdf.pages} páginas · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?"disabled":""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err">${esc(G.perr)}</p></div>
+  return `${aiBlock()}
+  <div class="f"><h3>Criar a partir de um PDF</h3><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${G.pdf.pages} páginas · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?"disabled":""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err">${esc(G.perr)}</p></div>
   <div class="f"><h3>Gerar cartões com IA</h3><input id="gd" placeholder="Baralho (ex.: Mercado de capitais)" value="${esc(G.deck)}"><textarea id="gt" style="min-height:150px" placeholder="Cole suas anotações, um capítulo ou escreva só um tema (ex.: renda fixa, CDB e LCI).">${esc(G.txt)}</textarea>
   <select id="gn" aria-label="Quantidade" style="margin:0">${[5,10,15,20].map(x=>`<option value="${x}" ${G.n===x?"selected":""}>${x} cartões</option>`).join("")}</select>
   <button class="pri" data-a="gen" ${G.busy?"disabled":""}>${G.busy?"Gerando cartões…":"Gerar cartões"}</button><p class="err" aria-live="polite">${esc(G.err)}</p><p class="ok">${esc(G.ok)}</p></div>
@@ -176,6 +177,8 @@ pick(v){G.sel[v]=!G.sel[v];render()},
 cfg(v){S.cfg[v]=!S.cfg[v];if(v==="rem"&&S.cfg.rem)S.cfg.last=0;save();render()},
 async perm(){try{if("Notification"in window)await Notification.requestPermission()}catch(e){}render()},
 test(){notify("Kings Study","Notificação de teste: tudo certo.")},
+saveai(){AI.model=$("#am").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
+delkey(){delete AI.keys[AI.prov];saveAI();G.aimsg="Chave apagada.";render()},
 async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
   const all=[],sf=new Set();let tema="";const n=G.pdf.chunks.length;
   try{for(let i=0;i<n;i++){G.pst=`Gerando cartões do trecho ${i+1} de ${n}…`;render();
@@ -192,7 +195,7 @@ async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt")
   const p=`Você cria flashcards de estudo em português do Brasil.\nCrie exatamente ${G.n} cartões a partir do material abaixo.\nRegras: cada cartão testa uma única ideia; a frente é uma pergunta objetiva; o verso é uma resposta curta (no máximo 2 frases); não repita conteúdo; seja fiel ao material. Se o material for só um tema, use conhecimento confiável e evite números e datas incertos.\nResponda SOMENTE com um array JSON, sem texto extra: [{\"f\":\"pergunta\",\"b\":\"resposta\"}]\n\nMATERIAL:\n${G.txt.slice(0,12000)}`;
   try{const r=await G.sam(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
     G.items=a.filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f),b:String(x.b)}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0}
-  catch(e){G.err=e&&e.code==="not_granted"?"Chave da API ausente ou inválida. Tente de novo e cole uma chave válida.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Tente de novo ou use um texto diferente."}
+  catch(e){G.err=e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA.":e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo.":"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo ou use um texto diferente."}
   G.busy=false;render()},
 flip(){flip=true;render()},
 grade(v){grade(+v)},
@@ -211,15 +214,32 @@ exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
 imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;S={cards:o.cards,log:o.log||{},focus:o.focus||{},cfg:S.cfg};save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="rt"){S.cfg.time=t.value||"19:00";S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});save();render()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});save();render()}});
 document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length)return;
   if(!flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();A.flip()}
   else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
 buildQ();render();
-async function aiCall(p){let k=localStorage.getItem("ks_key");if(!k){k=(prompt("Cole sua chave da API da Anthropic. Ela fica salva só neste aparelho:")||"").trim();if(!k)throw{code:"not_granted"};localStorage.setItem("ks_key",k)}
-const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:4000,messages:[{role:"user",content:p}]})});
-if(r.status===401||r.status===403){localStorage.removeItem("ks_key");throw{code:"not_granted"}}if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"err"};
-const j=await r.json();return{text:j.content.map(x=>x.text||"").join("")}}
+const AIP={anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-2.0-flash"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
+let AI={prov:"anthropic",model:"claude-sonnet-5-5",url:"",keys:{}};
+try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o&&!AI.keys.anthropic)AI.keys.anthropic=o}catch(e){}
+const saveAI=()=>{try{localStorage.setItem("ks_ai",JSON.stringify(AI))}catch(e){}};
+function aiBlock(){const P=AIP,pv=AI.prov,ok=!!(AI.keys[pv]||pv==="custom");
+  return `<div class="f"><h3>Sua IA</h3><select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>
+  <input id="am" placeholder="Modelo (ex.: ${esc(P[pv].m||"nome do modelo")})" value="${esc(AI.model)}" aria-label="Modelo">
+  ${pv==="custom"?`<input id="au" placeholder="Endereço base (ex.: https://api.groq.com/openai/v1)" value="${esc(AI.url||"")}" aria-label="Endereço base">`:""}
+  <input id="ak" type="password" autocomplete="off" placeholder="${AI.keys[pv]?"Chave salva neste aparelho (deixe vazio para manter)":"Chave da API"+(pv==="custom"?" (opcional)":"")}" aria-label="Chave da API">
+  <div class="row"><button class="pri" data-a="saveai">Salvar</button><button data-a="delkey">Apagar chave</button></div>
+  <p class="mut" style="margin:0">${ok?"Pronto para gerar cartões.":"Informe a chave para usar a IA."} A chave fica só neste aparelho.</p><p class="ok">${esc(G.aimsg||"")}</p></div>`}
+async function aiCall(p){const pv=AI.prov,key=AI.keys[pv]||"",m=AI.model||AIP[pv].m;
+  if(!key&&pv!=="custom")throw{code:"not_granted"};
+  if(pv==="custom"&&!AI.url)throw{code:"err"};
+  let url,h={"content-type":"application/json"},b,pick;
+  if(pv==="anthropic"){url="https://api.anthropic.com/v1/messages";h["x-api-key"]=key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true";b={model:m,max_tokens:4000,messages:[{role:"user",content:p}]};pick=j=>j.content.map(x=>x.text||"").join("")}
+  else if(pv==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key);b={contents:[{parts:[{text:p}]}]};pick=j=>j.candidates[0].content.parts.map(x=>x.text||"").join("")}
+  else{url=(pv==="openai"?"https://api.openai.com/v1":pv==="openrouter"?"https://openrouter.ai/api/v1":AI.url.replace(/\/+$/,""))+"/chat/completions";if(key)h.authorization="Bearer "+key;b={model:m,messages:[{role:"user",content:p}]};pick=j=>j.choices[0].message.content}
+  let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){throw{code:"net"}}
+  if(r.status===401||r.status===403)throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"err",status:r.status};
+  const j=await r.json();return{text:pick(j)}}
 G.sam=aiCall;
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
