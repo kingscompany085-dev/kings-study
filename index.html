@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kings Study</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f5bea"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script src="config.js"></script><script src="ads.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f5bea"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +58,10 @@ hr{border:0;border-top:1px solid var(--ln);width:100%;margin:22px 0}
 .bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:8px 0 4px}
 .bars i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}.bars.k i{background:var(--ok)}
 .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:20px}
+.ad{display:none;max-width:720px;margin:0 auto;padding:0 16px 24px}.adin{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.ad.l .adin{align-items:flex-start}
+.adlab{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.adlab button{min-height:24px;padding:0 8px}
+.adsp{display:block;max-width:320px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);text-decoration:none}
+.adc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut);max-width:320px}.adc button{min-height:32px;padding:4px 10px}
 #ts{display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;cursor:pointer;z-index:5}
 .pv{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--sf);cursor:pointer}.pv input{width:auto;margin-top:5px}.pv p{margin:0}.pv .b{color:var(--mut)}.err{color:var(--bad);margin:0}.ok{color:var(--ok);margin:0}
 @media (max-width:480px){.st{grid-template-columns:repeat(2,1fr)}.fr{font-size:23px}.row{grid-template-columns:1fr}}
@@ -70,13 +74,15 @@ const K="kingsstudy1";
 let S={cards:[],log:{},focus:{}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cfg=Object.assign({rem:false,time:"19:00",last:0,focusN:true},S.cfg||{});
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const CFG=window.KS_CONFIG||{};var ADS=window.KS_ADS||{},adClosed=false;let sb=null,U=null,CL={plan:"",used:0,limit:0};
+try{if(CFG.SUPABASE_URL&&window.supabase)sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY)}catch(e){}
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}push()};
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let tab="rev",deck="",queue=[],flip=false,seen=0,total=0,msg="";
 let F=25,T={mode:"foco",len:25,left:1500,end:0,run:false,done:0};
-let G={items:[],busy:false,err:"",ok:"",sel:{},sam:undefined,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8};
+let G={items:[],busy:false,err:"",ok:"",sel:{},sam:undefined,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8,shop:{decks:[],busy:false,msg:""}};
 
 function buildQ(){const d=day();queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;flip=false}
 function sched(c,q){let e=c.ease,iv,rp=c.rp;
@@ -158,6 +164,14 @@ lem(){const c=S.cfg,p=("Notification"in window)?Notification.permission:"unsuppo
   <div class="f"><h3>Próximos lembretes</h3>${up.length?up.map(y=>`<div class="li"><div><p><b>${esc(y.x.f)}</b></p><p class="mut">${esc(y.x.d||"Sem baralho")}</p></div><span class="mut" style="white-space:nowrap">${fmtAt(y.at)}</span></div>`).join(""):`<p class="mut" style="margin:0">Nenhum lembrete agendado. Ao revisar um cartão, o próximo aviso dele aparece aqui.</p>`}</div>
   <div class="f"><h3>Notificações do navegador</h3><p class="mut" style="margin:0">Status: ${pt}</p><div class="row"><button data-a="perm">Ativar notificações</button><button data-a="test">Enviar teste</button></div>
   <p class="mut" style="margin:0">Os avisos funcionam enquanto esta página estiver aberta em uma aba, mesmo em segundo plano. Com a aba fechada, o app não consegue avisar. Se o navegador bloquear as notificações, o aviso aparece dentro do app, com som, e o título da aba mostra quantos cartões estão pendentes.</p></div>`},
+loja(){if(!sb)return `<div class="empty"><h2>Loja indisponível</h2><p class="mut">A loja de baralhos precisa da conta configurada.</p></div>`;
+  if(!U)return `<div class="empty"><h2>Entre para ver os baralhos</h2><button class="pri" data-a="tab" data-v="conta">Entrar</button></div>`;
+  const L=S.lib||[],br=x=>"R$ "+Number(x).toFixed(2).replace(".",",");
+  return `<h2>Baralhos prontos</h2><p class="mut">Conteúdo autoral para estudo. Depois de liberado, o baralho entra na sua revisão.</p>${G.shop.decks.length?G.shop.decks.map(d=>`<div class="f"><h3>${esc(d.title)}</h3><p class="mut" style="margin:0">${esc(d.description||"")} · ${d.total} cartões</p>${d.owned?(L.includes(d.slug)?`<p class="ok">Já está na sua revisão.</p>`:`<button class="pri" data-a="getdeck" data-v="${esc(d.slug)}">Adicionar à minha revisão</button>`):`<button class="pri" data-a="buy" data-v="deck:${esc(d.slug)}">Comprar ${br(d.price)} (Pix ou cartão)</button>`}</div>`).join(""):`<div class="empty"><p class="mut">${G.shop.busy?"Carregando…":"Nenhum baralho disponível ainda."}</p></div>`}<p class="err" aria-live="polite">${esc(G.shop.msg||"")}</p>`},
+conta(){const lg=`<p class="mut" style="margin:0"><a href="legal.html#termos" target="_blank">Termos de uso</a> · <a href="legal.html#privacidade" target="_blank">Política de privacidade</a></p>`;
+  if(!sb)return `<div class="empty"><h2>Modo local</h2><p class="mut">Login e sincronização ainda não foram configurados neste app. Seus dados ficam só neste aparelho.</p></div><div class="f">${lg}</div>`;
+  if(!U)return `<div class="f"><h3>Entrar ou criar conta</h3><input id="ce" type="email" placeholder="E-mail" autocomplete="email"><input id="cp" type="password" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password"><label class="pv"><input type="checkbox" id="ac"><div><p class="b">Li e aceito os termos de uso e a política de privacidade (obrigatório para criar conta).</p></div></label>${lg}<div class="row"><button class="pri" data-a="login">Entrar</button><button data-a="signup">Criar conta</button></div><p class="err" aria-live="polite">${esc(G.cmsg||"")}</p></div><p class="mut">Com conta, seus cartões sincronizam entre aparelhos e você usa a IA sem precisar de chave.</p>`;
+  return `<div class="f"><h3>Sua conta</h3><p style="margin:0">${esc(U.email||"")}</p><p class="mut" style="margin:0">Plano ${esc(CL.plan||"grátis")} · IA: ${CL.used} de ${CL.limit||"–"} gerações neste mês${CL.bonus?` · ${CL.bonus} créditos avulsos`:""}</p><div class="row"><button data-a="syncnow">Sincronizar agora</button><button data-a="logout">Sair</button></div><p class="ok">${esc(G.cmsg||"")}</p></div>${proBox()}<div class="f"><h3>Seus dados</h3><p class="mut" style="margin:0">Você pode apagar sua conta e todos os dados guardados na nuvem. Os cartões deste aparelho continuam nele.</p><button data-a="delacct" style="color:var(--bad)">Excluir conta e dados da nuvem</button>${lg}</div>`},
 prog(){const d=day(),days=[...Array(14)].map((_,i)=>d-13+i);
   const R=days.map(x=>(S.log[x]||{}).r||0),Fm=days.map(x=>S.focus[x]||0);
   const bars=(a,k)=>`<div class="bars ${k}">${a.map(v=>`<i title="${v}" style="height:${v/Math.max(1,...a)*100}%"></i>`).join("")}</div><div class="lab"><span>14 dias atrás</span><span>hoje</span></div>`;
@@ -169,16 +183,31 @@ prog(){const d=day(),days=[...Array(14)].map((_,i)=>d-13+i);
 
 function render(){const{due,st}=stats();document.title=(due?"("+due+") ":"")+"Kings Study";
   $("#app").innerHTML=`<h1>Kings Study</h1><div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div>
-  <nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"]].map(([k,n])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav><main>${views[tab]()}</main>`}
+  <nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"],["loja","Loja"],["conta",U?"Conta":"Entrar"]].map(([k,n])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav><main>${views[tab]()}</main>`;adUpdate()}
 
 const A={
-tab(v){tab=v;if(v==="rev")buildQ();render()},
+tab(v){tab=v;if(v==="rev")buildQ();render();if(v==="loja")loadShop()},
 pick(v){G.sel[v]=!G.sel[v];render()},
 cfg(v){S.cfg[v]=!S.cfg[v];if(v==="rem"&&S.cfg.rem)S.cfg.last=0;save();render()},
 async perm(){try{if("Notification"in window)await Notification.requestPermission()}catch(e){}render()},
 test(){notify("Kings Study","Notificação de teste: tudo certo.")},
-saveai(){AI.model=$("#am").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
+saveai(){AI.model=$("#am").value.trim();AI.fb=$("#af").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
 delkey(){delete AI.keys[AI.prov];saveAI();G.aimsg="Chave apagada.";render()},
+async login(){const e=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";const{error}=await sb.auth.signInWithPassword({email:e,password:w});if(error)G.cmsg=cerr(error);render()},
+async signup(){const e=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";render();return}
+  S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w});G.cmsg=error?cerr(error):(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
+async buy(v){G.cmsg="Abrindo o pagamento…";render();
+  try{let em=U.email;
+    const{data}=await sb.auth.getSession();
+    const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,email:em})});
+    const j=await r.json();if(!r.ok||!j.url)throw 0;location.href=j.url}
+  catch(e){G.cmsg="Não foi possível abrir o pagamento agora. Tente de novo.";render()}},
+async getdeck(v){G.shop.msg="";try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.msg=n+" cartões adicionados à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}render()},
+adx(){adClosed=true;adUpdate()},
+adc(v){try{localStorage.setItem("ks_adc",v)}catch(e){}const b=$("#adbox .adc");if(b)b.remove();fillAd(v)},
+async logout(){await sb.auth.signOut();G.cmsg="";render()},
+async syncnow(){G.cmsg="Sincronizando…";render();await sync();G.cmsg="Sincronizado.";render()},
+async delacct(){if(!confirm("Apagar sua conta e todos os dados da nuvem? Isso não pode ser desfeito."))return;try{await cloud({action:"delete"});await sb.auth.signOut();G.cmsg="Conta e dados da nuvem apagados."}catch(e){G.cmsg="Não foi possível apagar agora. Tente de novo ou fale com o suporte."}render()},
 async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
   const all=[],sf=new Set();let tema="";const n=G.pdf.chunks.length;
   try{for(let i=0;i<n;i++){G.pst=`Gerando cartões do trecho ${i+1} de ${n}…`;render();
@@ -209,39 +238,91 @@ add(){const f=$("#nf").value.trim(),b=$("#nb").value.trim(),dk=$("#nd").value.tr
   S.cards.push(mk(f,b,dk));save();msg="Cartão adicionado.";render();$("#nd").value=dk},
 bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>l.split(/\s*[|;\t]\s*/)).filter(p=>p[0]&&p[1]);
   L.forEach(p=>S.cards.push(mk(p[0].trim(),p[1].trim(),dk)));save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
-del(v){S.cards=S.cards.filter(c=>c.id!==v);save();render()},
+del(v){S.cards=S.cards.filter(c=>c.id!==v);(S.del=S.del||[]).push(v);save();render()},
 exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
 imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;S={cards:o.cards,log:o.log||{},focus:o.focus||{},cfg:S.cfg};save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});save();render()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;delete AI.fb;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});save();render()}});
 document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length)return;
   if(!flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();A.flip()}
   else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
 buildQ();render();
 let AIERR="",LASTTXT="";
-const AIP={anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-3.8-flash"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
+const AIP={cloud:{n:"Kings Study (sem chave, com limite mensal)",m:""},anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-3.8-flash",fb:"gemini-flash-lite-latest"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
 let AI={prov:"anthropic",model:"claude-sonnet-5-5",url:"",keys:{}};
 try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o&&!AI.keys.anthropic)AI.keys.anthropic=o}catch(e){}
+if(sb&&!localStorage.getItem("ks_ai"))AI.prov="cloud";
 const saveAI=()=>{try{localStorage.setItem("ks_ai",JSON.stringify(AI))}catch(e){}};
-function aiBlock(){const P=AIP,pv=AI.prov,ok=!!(AI.keys[pv]||pv==="custom");
-  return `<div class="f"><h3>Sua IA</h3><select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>
+var _pt;
+const adSp=()=>ADS.sponsor&&/^https:\/\//.test(ADS.sponsor.url||"");
+const adG=()=>!!(ADS.adsense&&ADS.adsense.client&&ADS.adsense.slot);
+function adUpdate(){let el=$("#adbox");
+  const off=!(adSp()||adG())||adClosed||(ADS.hideOn||["rev","foco"]).includes(tab)||(U&&CL.plan==="pro");
+  if(off){if(el)el.style.display="none";return}
+  if(!el){el=document.createElement("div");el.id="adbox";el.className="ad "+(ADS.position==="left"?"l":"r");document.body.appendChild(el);
+    let c="";try{c=localStorage.getItem("ks_adc")||""}catch(e){}
+    const ask=!adSp()&&!c;
+    el.innerHTML=`<div class="adin"><div class="adlab"><span>Publicidade</span><button data-a="adx" aria-label="Fechar anúncio">×</button></div><div id="adslot"></div>${ask?`<div class="adc"><span>Anúncios mantêm o app gratuito.</span><button data-a="adc" data-v="p">Personalizados</button><button data-a="adc" data-v="n">Não personalizados</button></div>`:""}</div>`;
+    if(!ask)fillAd(c||"n")}
+  el.style.display="block"}
+function fillAd(c){const s=$("#adslot");if(!s)return;
+  if(adSp()){const a=document.createElement("a");a.href=ADS.sponsor.url;a.target="_blank";a.rel="sponsored noopener";a.className="adsp";a.textContent=ADS.sponsor.text||"Saiba mais";s.appendChild(a);return}
+  const g=ADS.adsense;window.adsbygoogle=window.adsbygoogle||[];if(c==="n")window.adsbygoogle.requestNonPersonalizedAds=1;
+  s.innerHTML=`<ins class="adsbygoogle" style="display:inline-block;width:320px;height:100px" data-ad-client="${esc(g.client)}" data-ad-slot="${esc(g.slot)}"></ins>`;
+  loadScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(g.client)).then(()=>{try{window.adsbygoogle.push({})}catch(e){}}).catch(()=>{})}
+function push(){if(!sb||!U)return;clearTimeout(_pt);_pt=setTimeout(async()=>{try{await sb.from("user_data").upsert({user_id:U.id,data:S,updated_at:new Date().toISOString()})}catch(e){}},2000)}
+function merge(a,b){const dl=[...new Set([...(a.del||[]),...(b.del||[])])],m={};
+  [...(b.cards||[]),...(a.cards||[])].forEach(c=>{if(dl.includes(c.id))return;const o=m[c.id];if(!o||(c.rp||0)>(o.rp||0))m[c.id]=c});
+  const mx=(x,y,f)=>{const r={...x};for(const k in y)r[k]=f(x[k],y[k]);return r};
+  return{cards:Object.values(m),del:dl,cons:a.cons||b.cons,cfg:a.cfg,lib:[...new Set([...(a.lib||[]),...(b.lib||[])])],
+   log:mx(a.log||{},b.log||{},(p,q)=>p?{r:Math.max(p.r,q.r),c:Math.max(p.c,q.c)}:q),focus:mx(a.focus||{},b.focus||{},(p,q)=>Math.max(p||0,q||0))}}
+async function sync(){if(!sb||!U)return;
+  try{const{data}=await sb.from("user_data").select("data").eq("user_id",U.id).maybeSingle();
+    if(data&&data.data)S=merge(S,data.data);save();buildQ()}catch(e){}
+  await usage();render()}
+async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted"};
+  const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t,apikey:CFG.SUPABASE_KEY},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){AIERR=r.status+" "+(j.error||"");throw{code:"err"}}return j}
+async function loadShop(){if(!sb||!U)return;G.shop.busy=true;G.shop.msg="";render();
+  try{const r=await cloud({action:"list"},"deck");G.shop.decks=r.decks||[]}catch(e){G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
+async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0}}catch(e){}}
+function proBox(){const pr=CL.prices||{},br=x=>x?"R$ "+Number(x).toFixed(2).replace(".",","):"";
+  return `<div class="f"><h3>Plano Pro</h3><p class="mut" style="margin:0">Mais gerações de IA por mês, sem anúncios${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}. Pagamento seguro pela Stripe.</p>
+  <button class="pri" data-a="buy" data-v="mensal">Assinar mensal ${br(pr.mensal)} (cartão, renova sozinho)</button>
+  <button data-a="buy" data-v="mes">30 dias ${br(pr.mes)} (Pix ou cartão)</button>
+  <button data-a="buy" data-v="anual">1 ano ${br(pr.anual)} (Pix ou cartão)</button>
+  <button data-a="buy" data-v="creditos">50 gerações de IA avulsas ${br(pr.creditos)} (Pix ou cartão, não vencem)</button>
+  ${CL.plan==="pro"?`<button data-a="buy" data-v="portal">Gerenciar ou cancelar assinatura</button>`:""}</div>`}
+const cerr=e=>/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
+function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
+  const top=`<select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).filter(k=>k!=="cloud"||sb).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>`;
+  if(cl)return `<div class="f"><h3>Sua IA</h3>${top}<p class="mut" style="margin:0">${U?`IA incluída na sua conta: ${CL.used} de ${CL.limit||"–"} gerações neste mês (plano ${esc(CL.plan||"grátis")}). Cada trecho de PDF conta como uma geração.`:"Entre na aba Entrar para usar a IA sem precisar de chave."}</p></div>`;
+  const ok=!!(AI.keys[pv]||pv==="custom");
+  return `<div class="f"><h3>Sua IA</h3>${top}
   <input id="am" placeholder="Modelo (ex.: ${esc(P[pv].m||"nome do modelo")})" value="${esc(AI.model)}" aria-label="Modelo">
+  <input id="af" placeholder="Modelo reserva (opcional, usado se o principal estiver sobrecarregado)" value="${esc(AI.fb!==undefined?AI.fb:(P[pv].fb||""))}" aria-label="Modelo reserva">
   ${pv==="custom"?`<input id="au" placeholder="Endereço base (ex.: https://api.groq.com/openai/v1)" value="${esc(AI.url||"")}" aria-label="Endereço base">`:""}
   <input id="ak" type="password" autocomplete="off" placeholder="${AI.keys[pv]?"Chave salva neste aparelho (deixe vazio para manter)":"Chave da API"+(pv==="custom"?" (opcional)":"")}" aria-label="Chave da API">
   <div class="row"><button class="pri" data-a="saveai">Salvar</button><button data-a="delkey">Apagar chave</button></div>
   <p class="mut" style="margin:0">${ok?"Pronto para gerar cartões.":"Informe a chave para usar a IA."} A chave fica só neste aparelho.</p><p class="ok">${esc(G.aimsg||"")}</p></div>`}
-async function aiCall(p){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m=AI.model||AIP[pv].m;
+async function aiOnce(p,mm){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m0=(mm||AIP[pv].m||"").trim(),m=pv==="gemini"?m0.replace(/^models\//i,"").replace(/\s+/g,"-").toLowerCase():m0;
   if(!key&&pv!=="custom")throw{code:"not_granted"};
   if(pv==="custom"&&!AI.url)throw{code:"err"};
   let url,h={"content-type":"application/json"},b,pick;
   if(pv==="anthropic"){url="https://api.anthropic.com/v1/messages";h["x-api-key"]=key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true";b={model:m,max_tokens:4000,messages:[{role:"user",content:p}]};pick=j=>j.content.map(x=>x.text||"").join("")}
   else if(pv==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key);b={contents:[{parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json"}};pick=j=>{const c=j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts){AIERR="Resposta vazia ou bloqueada ("+((j.promptFeedback&&j.promptFeedback.blockReason)||(c&&c.finishReason)||"sem conteúdo")+")";throw{code:"err"}}return c.content.parts.filter(x=>!x.thought).map(x=>x.text||"").join("")}}
   else{url=(pv==="openai"?"https://api.openai.com/v1":pv==="openrouter"?"https://openrouter.ai/api/v1":AI.url.replace(/\/+$/,""))+"/chat/completions";if(key)h.authorization="Bearer "+key;b={model:m,messages:[{role:"user",content:p}]};pick=j=>j.choices[0].message.content}
-  let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){AIERR="Sem conexão com o provedor (internet, endereço ou bloqueio do navegador).";throw{code:"net"}}
-  if(!r.ok){let d="";try{const e=await r.json();d=(e.error&&(e.error.message||e.error))||""}catch(x){}AIERR=r.status+" "+String(d).slice(0,160);if(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(d)))throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};throw{code:"err"}}
+  let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){AIERR="Sem conexão com o provedor (internet, endereço ou bloqueio do navegador).";throw{code:"net",retry:true}}
+  if(!r.ok){let d="";try{const e=await r.json();d=(e.error&&(e.error.message||e.error))||""}catch(x){}AIERR=r.status+" "+String(d).slice(0,160)+" [modelo usado: "+m+"]";if(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(d)))throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};throw{code:"err",retry:r.status>=500}}
   const j=await r.json(),t=pick(j);LASTTXT=t;return{text:t}}
+async function aiCall(p){if(AI.prov==="cloud"){if(!sb)throw{code:"err"};const j=await cloud({prompt:p});CL.used=j.used;CL.limit=j.limit;return{text:j.text}}const pv=AI.prov,fb=AI.fb!==undefined?AI.fb:(AIP[pv].fb||""),ms=[AI.model||AIP[pv].m];if(fb&&fb!==ms[0])ms.push(fb);let last;
+  for(const m of ms){for(let t=0;t<3;t++){try{return await aiOnce(p,m)}catch(e){last=e;if(!(e&&e.retry))throw e;if(t<2)await new Promise(r=>setTimeout(r,2500*(t+1)))}}}
+  throw last}
 G.sam=aiCall;
+if(sb){sb.auth.getSession().then(({data})=>{U=data.session?data.session.user:null;if(U)sync();else render()});
+  sb.auth.onAuthStateChange((ev,s)=>{const n=s?s.user:null;if((n&&n.id)!==(U&&U.id)){U=n;if(U)sync();else render()}})}
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
