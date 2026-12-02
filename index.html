@@ -186,7 +186,7 @@ async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.p
     const r=await G.sam(p),m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/),o=JSON.parse(m[0]);
     if(!tema&&o.tema)tema=String(o.tema);
     (o.cards||[]).forEach(x=>{if(x&&x.f&&x.b&&!sf.has(x.f)){sf.add(x.f);all.push({f:String(x.f),b:String(x.b)})}})}}
-  catch(e){G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
+  catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
   G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
 addsel(){const dk=G.deck;let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
 async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
@@ -195,7 +195,7 @@ async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt")
   const p=`Você cria flashcards de estudo em português do Brasil.\nCrie exatamente ${G.n} cartões a partir do material abaixo.\nRegras: cada cartão testa uma única ideia; a frente é uma pergunta objetiva; o verso é uma resposta curta (no máximo 2 frases); não repita conteúdo; seja fiel ao material. Se o material for só um tema, use conhecimento confiável e evite números e datas incertos.\nResponda SOMENTE com um array JSON, sem texto extra: [{\"f\":\"pergunta\",\"b\":\"resposta\"}]\n\nMATERIAL:\n${G.txt.slice(0,12000)}`;
   try{const r=await G.sam(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
     G.items=a.filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f),b:String(x.b)}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0}
-  catch(e){G.err=e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo ou use um texto diferente."+(AIERR?" Detalhe: "+AIERR:"")}
+  catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.err=e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo ou use um texto diferente."+(AIERR?" Detalhe: "+AIERR:"")}
   G.busy=false;render()},
 flip(){flip=true;render()},
 grade(v){grade(+v)},
@@ -219,7 +219,7 @@ document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.
   if(!flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();A.flip()}
   else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
 buildQ();render();
-let AIERR="";
+let AIERR="",LASTTXT="";
 const AIP={anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-3.8-flash"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
 let AI={prov:"anthropic",model:"claude-sonnet-5-5",url:"",keys:{}};
 try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o&&!AI.keys.anthropic)AI.keys.anthropic=o}catch(e){}
@@ -236,11 +236,11 @@ async function aiCall(p){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m=AI.mode
   if(pv==="custom"&&!AI.url)throw{code:"err"};
   let url,h={"content-type":"application/json"},b,pick;
   if(pv==="anthropic"){url="https://api.anthropic.com/v1/messages";h["x-api-key"]=key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true";b={model:m,max_tokens:4000,messages:[{role:"user",content:p}]};pick=j=>j.content.map(x=>x.text||"").join("")}
-  else if(pv==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key);b={contents:[{parts:[{text:p}]}]};pick=j=>j.candidates[0].content.parts.map(x=>x.text||"").join("")}
+  else if(pv==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent?key="+encodeURIComponent(key);b={contents:[{parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json"}};pick=j=>{const c=j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts){AIERR="Resposta vazia ou bloqueada ("+((j.promptFeedback&&j.promptFeedback.blockReason)||(c&&c.finishReason)||"sem conteúdo")+")";throw{code:"err"}}return c.content.parts.filter(x=>!x.thought).map(x=>x.text||"").join("")}}
   else{url=(pv==="openai"?"https://api.openai.com/v1":pv==="openrouter"?"https://openrouter.ai/api/v1":AI.url.replace(/\/+$/,""))+"/chat/completions";if(key)h.authorization="Bearer "+key;b={model:m,messages:[{role:"user",content:p}]};pick=j=>j.choices[0].message.content}
   let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){AIERR="Sem conexão com o provedor (internet, endereço ou bloqueio do navegador).";throw{code:"net"}}
   if(!r.ok){let d="";try{const e=await r.json();d=(e.error&&(e.error.message||e.error))||""}catch(x){}AIERR=r.status+" "+String(d).slice(0,160);if(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(d)))throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};throw{code:"err"}}
-  const j=await r.json();return{text:pick(j)}}
+  const j=await r.json(),t=pick(j);LASTTXT=t;return{text:t}}
 G.sam=aiCall;
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
