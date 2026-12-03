@@ -152,17 +152,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let tab="rev",deck="",queue=[],flip=false,seen=0,total=0,msg="";
 let F=25,T={mode:"foco",len:25,left:1500,end:0,run:false,done:0};
-let G={items:[],busy:false,err:"",ok:"",sel:{},sam:undefined,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8,shop:{decks:[],busy:false,msg:""}};
+let G={items:[],busy:false,err:"",ok:"",sel:{},lim:100,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8,shop:{decks:[],busy:false,msg:""}};
 
 function buildQ(){const d=day();if(deck&&!S.cards.some(c=>c.d===deck))deck="";queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;flip=false}
 const lbl=iv=>iv===0?"hoje":iv<30?iv+" d":iv<365?Math.round(iv/30)+" m":(iv/365).toFixed(1)+" a";
 function grade(q){const c=S.cards.find(x=>x.id===queue[0]);if(!c)return;const r=sched(c,q),d=day();
-  Object.assign(c,{iv:r.iv,ease:r.ease,rp:r.rp,due:d+r.iv,mt:Math.max(Date.now(),(c.mt||0)+1)});if(q===0)c.lapses=(c.lapses||0)+1;c.at=r.iv===0?Date.now()+6e5:atDay(d+r.iv);c.nt=0;
+  Object.assign(c,{iv:r.iv,ease:r.ease,rp:r.rp,due:d+r.iv,mt:Math.max(Date.now(),(c.mt||0)+1)});c.at=r.iv===0?Date.now()+6e5:atDay(d+r.iv);c.nt=0;
   const L=S.log[d]||(S.log[d]={r:0,c:0});L.r++;if(q>0)L.c++;
   const id=queue.shift();if(q===0)queue.push(id);else seen++;flip=false;save();render()}
 function stats(){const d=day();let st=0,x=S.log[d]&&S.log[d].r?d:d-1;while(S.log[x]&&S.log[x].r){st++;x--}
   return{due:S.cards.filter(c=>c.due<=d).length,st}}
-const mk=(f,b,dk)=>({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),d:dk,f,b,ease:2.5,iv:0,rp:0,due:day(),lapses:0,at:Date.now(),nt:Date.now(),mt:Date.now()});
+const mk=(f,b,dk)=>({id:crypto.randomUUID(),d:dk,f,b,ease:2.5,iv:0,rp:0,due:day(),at:Date.now(),nt:Date.now(),mt:Date.now()});
 
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const off=()=>(565.5*(1-T.left/(T.len*60))).toFixed(1);
@@ -181,7 +181,7 @@ function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number);return d*864e5+ne
 const retime=()=>S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});
 function fmtAt(t){const o=new Date(t),h=String(o.getHours()).padStart(2,"0")+":"+String(o.getMinutes()).padStart(2,"0"),df=Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)-day();return df<=0?"hoje "+h:df===1?"amanhã "+h:String(o.getDate()).padStart(2,"0")+"/"+String(o.getMonth()+1).padStart(2,"0")+" "+h}
 setInterval(()=>{if(tab==="rev"&&!queue.length&&S.cards.some(c=>c.due<=day()&&(!deck||c.d===deck))){buildQ();render()}if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+v[0].f.slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
-const emsg=e=>e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo."+(AIERR?" Detalhe: "+AIERR:"");
+const emsg=e=>e&&e.msg?e.msg:e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo."+(AIERR?" Detalhe: "+AIERR:"");
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
   try{if(!window.pdfjsLib){await loadScript("vendor/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"}
@@ -212,9 +212,8 @@ cards(){const ds=[...new Set(S.cards.map(c=>c.d).filter(Boolean))],d=day();
   <div class="row"><textarea id="nf" placeholder="Frente (pergunta)"></textarea><textarea id="nb" placeholder="Verso (resposta)"></textarea></div><button class="pri" data-a="add">Adicionar cartão</button><p class="mut" style="margin:0">${msg}</p></div>
   <div class="f"><h2>Colar vários</h2><textarea id="bk" placeholder="Uma linha por cartão: pergunta | resposta"></textarea><button data-a="bulk">Importar linhas no baralho acima</button></div>
   <div class="f"><h2>Backup</h2><textarea id="bj" placeholder="Exporte para copiar seus dados, ou cole um backup aqui e importe."></textarea><div class="row"><button data-a="exp">Exportar</button><button data-a="imp">Importar backup</button></div></div>
-  <h2>Seus cartões (${S.cards.length})</h2>${S.cards.slice().reverse().slice(0,100).map(c=>`<div class="li"><div><p><b>${esc(c.f)}</b></p><p class="mut">${esc(c.d||"Sem baralho")} · ${c.due<=d?"para revisar":"em "+(c.due-d)+" d"}</p></div><button data-a="del" data-v="${esc(c.id)}" aria-label="Excluir cartão">Excluir</button></div>`).join("")}`},
-ia(){if(G.sam===null)return `<div class="empty"><h2>IA indisponível aqui</h2><p class="mut">Abra o app pelo link publicado no claude.ai, com a conta logada, para gerar cartões com IA.</p></div>`;
-  const k=G.items.length,n=Object.values(G.sel).filter(Boolean).length;
+  <h2>Seus cartões (${S.cards.length})</h2>${S.cards.slice().reverse().slice(0,G.lim).map(c=>`<div class="li"><div><p><b>${esc(c.f)}</b></p><p class="mut">${esc(c.d||"Sem baralho")} · ${c.due<=d?"para revisar":"em "+(c.due-d)+" d"}</p></div><button data-a="del" data-v="${esc(c.id)}" aria-label="Excluir cartão">Excluir</button></div>`).join("")}${S.cards.length>G.lim?`<button data-a="more">Mostrar mais</button>`:""}`},
+ia(){const k=G.items.length,n=Object.values(G.sel).filter(Boolean).length;
   return `${aiBlock()}
   <div class="f"><h2>Criar a partir de um PDF</h2><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${G.pdf.pages} páginas · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?"disabled":""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err">${esc(G.perr)}</p></div>
   <div class="f"><h2>Gerar cartões com IA</h2><input id="gd" placeholder="Baralho (ex.: Mercado de capitais)" value="${esc(G.deck)}"><textarea id="gt" style="min-height:150px" placeholder="Cole suas anotações, um capítulo ou escreva só um tema (ex.: renda fixa, CDB e LCI).">${esc(G.txt)}</textarea>
@@ -287,22 +286,22 @@ async pay(by){const v=G.buy;if(CFG.STRIPE&&v!=="portal")$("#pay").close();G.shop
 async getdeck(v){if(G.gd||(S.lib||[]).includes(v))return;G.gd=true;G.shop.msg="";try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});if(!n)throw 0;(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.msg=n+" cartões adicionados à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}G.gd=false;render()},
 async logout(){await pushNow();const{error}=await sb.auth.signOut();G.cerr=!!error;G.cmsg=error?"Não foi possível sair agora. Confira a internet e tente de novo.":"";if(!error)G.sv="";render()},
 async syncnow(){G.cmsg="Sincronizando…";G.cerr=false;render();const ok=await sync();G.cerr=!ok;G.cmsg=ok?"Sincronizado.":"Não foi possível sincronizar agora. Seus dados continuam neste aparelho.";render()},
-async delacct(){if(!confirm("Apagar sua conta e todos os dados da nuvem? Isso não pode ser desfeito."))return;G.dmsg="";try{clearTimeout(_pt);await cloud({action:"delete"});delete S.own;U=null;save();await sb.auth.signOut();G.cmsg="Conta e dados da nuvem apagados.";G.cerr=false}catch(e){G.dmsg=(e&&e.msg)||"Não foi possível apagar agora. Tente de novo ou fale com o suporte."}render()},
-async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
+async delacct(){if(!confirm("Apagar sua conta e todos os dados da nuvem? Isso não pode ser desfeito."))return;G.dmsg="";try{clearTimeout(_pt);_pt=0;await cloud({action:"delete"});delete S.own;U=null;save();await sb.auth.signOut();G.cmsg="Conta e dados da nuvem apagados.";G.cerr=false}catch(e){G.dmsg=(e&&e.msg)||"Não foi possível apagar agora. Tente de novo ou fale com o suporte."}render()},
+async genpdf(){if(G.busy||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
   const all=[],sf=new Set();let tema="";const n=G.pdf.chunks.length;
   try{for(let i=0;i<n;i++){G.pst=`Gerando cartões do trecho ${i+1} de ${n}…`;render();
     const p=`Você é um assistente de estudo. Analise o trecho de um PDF de conteúdo abaixo.\n1) Identifique o tema principal em até 5 palavras.\n2) Crie exatamente ${G.pn} flashcards em português do Brasil sobre os conceitos mais importantes: uma ideia por cartão, pergunta objetiva na frente, resposta curta (até 2 frases) no verso, fiéis ao texto, sem repetir. Ignore sumário, cabeçalhos, rodapés e referências.\nResponda SOMENTE com JSON, sem texto extra: {"tema":"...","cards":[{"f":"pergunta","b":"resposta"}]}\n\nTRECHO:\n${G.pdf.chunks[i]}`;
-    const r=await G.sam(p),m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/),o=JSON.parse(m[0]);
+    const r=await aiCall(p),m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/),o=JSON.parse(m[0]);
     if(!tema&&o.tema)tema=String(o.tema);
     (o.cards||[]).forEach(x=>{if(x&&x.f&&x.b&&!sf.has(x.f)){sf.add(x.f);all.push({f:String(x.f),b:String(x.b)})}})}}
   catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
   G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
 addsel(){const dk=G.deck.trim();let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
-async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
+async gen(){if(G.busy)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
   if(G.txt.length<3){G.err="Cole um texto ou escreva um tema.";render();return}
   G.busy=true;G.err="";G.items=[];render();
   const p=`Você cria flashcards de estudo em português do Brasil.\nCrie exatamente ${G.n} cartões a partir do material abaixo.\nRegras: cada cartão testa uma única ideia; a frente é uma pergunta objetiva; o verso é uma resposta curta (no máximo 2 frases); não repita conteúdo; seja fiel ao material. Se o material for só um tema, use conhecimento confiável e evite números e datas incertos.\nResponda SOMENTE com um array JSON, sem texto extra: [{\"f\":\"pergunta\",\"b\":\"resposta\"}]\n\nMATERIAL:\n${G.txt.slice(0,12000)}`;
-  try{const r=await G.sam(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
+  try{const r=await aiCall(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
     G.items=a.filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f),b:String(x.b)}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0}
   catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.err=emsg(e)}
   G.busy=false;render()},
@@ -319,16 +318,17 @@ skip(){T.run=false;T.mode=T.mode==="foco"?"pausa":"foco";T.len=T.mode==="foco"?F
 add(){const f=$("#nf").value.trim(),b=$("#nb").value.trim(),dk=$("#nd").value.trim();
   if(!f||!b){msg="Preencha frente e verso.";render();return}
   S.cards.push(mk(f,b,dk));$("#nf").value=$("#nb").value="";save();msg="Cartão adicionado.";render()},
-bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>{const s=["|","\t",";"].find(x=>l.includes(x)),i=l.indexOf(s);return s?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[]}).filter(p=>p[0]&&p[1]);
+bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>{const s=["\t","|",";"].find(x=>l.includes(x)),i=l.indexOf(s);return s?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[]}).filter(p=>p[0]&&p[1]);
   L.forEach(p=>S.cards.push(mk(p[0],p[1],dk)));if(L.length)$("#bk").value="";save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
-del(v){S.cards=S.cards.filter(c=>c.id!==v);(S.del=S.del||[]).push(v);save();render()},
+more(){G.lim+=100;render()},
+del(v){if(!confirm("Excluir este cartão? Isso não pode ser desfeito."))return;S.cards=S.cards.filter(c=>c.id!==v);(S.del=S.del||[]).push(v);save();render()},
 exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
-imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;if(S.cards.length&&!confirm("Importar substitui os cartões e o histórico deste aparelho. Continuar?"))return;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));const dl=S.del||[];S={cards:o.cards.filter(c=>c&&/^[\w-]+$/.test(c.id)).map(c=>dl.includes(c.id)?{...c,id:mk().id}:c),del:dl,lib:S.lib,cons:S.cons,log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};$("#bj").value="";save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
+imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;if(S.cards.length&&!confirm(U?"Os cartões da nuvem serão mantidos e juntados ao backup. Continuar?":"Importar substitui os cartões e o histórico deste aparelho. Continuar?"))return;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));const dl=S.del||[];S={cards:o.cards.filter(c=>c&&/^[\w-]+$/.test(c.id)).map(c=>dl.includes(c.id)?{...c,id:mk().id}:c),del:dl,lib:S.lib,cons:S.cons,log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};$("#bj").value="";save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="cor")A.color(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;delete AI.fb;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";retime();save();render()}});
 // Outra aba salvou: junta com o que está aqui, senão o próximo save apagaria o dela. Só da mesma conta.
-addEventListener("storage",e=>{if(e.key!==K||!e.newValue)return;const o=JSON.parse(e.newValue);if(o.own!==S.own)return;S=Object.assign(merge(S,o),{own:S.own});fixCfg();cfgWas=cfgKey();queue=queue.filter(i=>S.cards.some(c=>c.id===i));if(!queue.length)buildQ();render()});
+addEventListener("storage",e=>{if(e.key!==K||!e.newValue)return;const o=JSON.parse(e.newValue);if(o.own!==S.own)return;S=Object.assign(merge(S,o),{own:S.own});fixCfg();cfgWas=cfgKey();const d=day(),was=queue[0];queue=queue.filter(i=>S.cards.some(c=>c.id===i&&c.due<=d));total=seen+queue.length;if(queue[0]!==was)flip=false;if(!queue.length)buildQ();render()});
 document.addEventListener("input",e=>{if(e.target.id==="gd")G.deck=e.target.value;if(e.target.id==="gt")G.txt=e.target.value;if(e.target.id==="cor"){S.cfg.color=e.target.value;applyPrefs();save()}if(e.target.id==="rl"){S.cfg.rl=+e.target.value;applyPrefs();save()}});
 document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(!flip&&(e.key===" "||e.key==="Enter")&&!e.target.closest("button,a")){e.preventDefault();A.flip()}
@@ -344,28 +344,27 @@ var _pt;
 function saved(ok){G.sv=ok?"Tudo salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".":"Ainda não salvo na nuvem. O app tenta de novo na próxima alteração.";const e=$("#sv");if(e)e.textContent=G.sv;return ok}
 // Dados deste aparelho que são de outra conta ficam guardados à parte, nunca entram na conta atual.
 function claim(){const o=S.own;if(o===U.id)return;if(o){localStorage.setItem(K+"_"+o,JSON.stringify(S));S=Object.assign({cards:[],log:{},focus:{},cfg:{...S.cfg,mt:0}},JSON.parse(localStorage.getItem(K+"_"+U.id)||"{}"));fixCfg();cfgWas=cfgKey();buildQ()}S.own=U.id}
-async function pushNow(){clearTimeout(_pt);const id=U&&U.id;if(!sb||!id)return false;
+async function pushNow(){clearTimeout(_pt);_pt=0;const id=U&&U.id;if(!sb||!id)return false;
   try{const{data:r,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(error)return saved(false);if(!U||U.id!==id||S.own!==id)return false;
     const w=await sb.from("user_data").upsert({user_id:id,data:r&&r.data?merge(S,r.data):S,updated_at:new Date().toISOString()});return saved(!(w&&w.error))}catch(e){return saved(false)}}
-function push(){if(!sb||!U)return;clearTimeout(_pt);_pt=setTimeout(pushNow,2000)}
+// No máximo um envio a cada 30 s (cada um baixa e sobe tudo); ao esconder a página, envia o que falta.
+function push(){if(!sb||!U||_pt)return;_pt=setTimeout(pushNow,30000);G.sv="Salvando na nuvem…";const e=$("#sv");if(e)e.textContent=G.sv}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&_pt)pushNow()});
 async function sync(){if(!sb||!U)return false;const id=U.id;let ok=false;
   try{claim()}catch(e){U=null;toast("Sem espaço para guardar os dados da outra conta neste aparelho. Você foi desconectado e nada foi misturado.");await sb.auth.signOut();render();return false}
   try{const{data,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(!U||U.id!==id)return false;
     if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;buildQ();render();save();ok=await pushNow()}}catch(e){}
   saved(ok);await usage();render();return ok}
-async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted"};
+async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted",msg:"Entre na sua conta para continuar."};
   const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t,apikey:CFG.SUPABASE_KEY},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok){AIERR=r.status+" "+(j.error||"");throw{code:"err",msg:j.error}}return j}
 async function loadShop(){if(!sb||!U)return;G.shop.busy=true;G.shop.msg="";render();
   try{const r=await cloud({action:"list"},"deck");G.shop.decks=r.decks||[]}catch(e){G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
 async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0}}catch(e){}}
-function proBox(){const pr=CL.prices||{},br=x=>x?"R$ "+Number(x).toFixed(2).replace(".",","):"";
+function proBox(){const pr=CL.prices||{},b=(v,t,x,c="")=>pr[v]?`<button ${c}data-a="buy" data-v="${v}">${t} R$ ${Number(pr[v]).toFixed(2).replace(".",",")} (${x})</button>`:"";
   return `<div class="f"><h2>Plano Pro</h2><p class="mut" style="margin:0">Mais gerações de IA por mês${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}. Pagamento seguro pelo Mercado Pago${CFG.STRIPE?" ou pelo Stripe":""}.</p>
-  <button class="pri" data-a="buy" data-v="mensal">Assinar mensal ${br(pr.mensal)} (cartão, renova sozinho)</button>
-  <button data-a="buy" data-v="mes">30 dias ${br(pr.mes)} (Pix ou cartão)</button>
-  <button data-a="buy" data-v="anual">1 ano ${br(pr.anual)} (Pix ou cartão)</button>
-  <button data-a="buy" data-v="creditos">50 gerações de IA avulsas ${br(pr.creditos)} (Pix ou cartão, não vencem)</button>${CFG.STRIPE?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
+  ${b("mensal","Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b("mes","30 dias","Pix ou cartão")}${b("anual","1 ano","Pix ou cartão")}${b("creditos","50 gerações de IA avulsas","Pix ou cartão, não vencem")}${Object.keys(pr).length?"":`<p class="mut" style="margin:0">As compras do Pro e de créditos não estão disponíveis agora.</p>`}${CFG.STRIPE?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
 const cerr=e=>/rate limit/i.test(e.message)?"Muitos e-mails enviados agora. Espere até uma hora e tente de novo.":/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
 function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
   const top=`<select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).filter(k=>k!=="cloud"||sb).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>`;
@@ -391,7 +390,6 @@ async function aiOnce(p,mm){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m0=(mm
 async function aiCall(p){if(AI.prov==="cloud"){if(!sb)throw{code:"err"};const j=await cloud({prompt:p});CL.used=j.used;CL.limit=j.limit;return{text:j.text}}const pv=AI.prov,fb=AI.fb!==undefined?AI.fb:(AIP[pv].fb||""),ms=[AI.model||AIP[pv].m];if(fb&&fb!==ms[0])ms.push(fb);let last;
   for(const m of ms){for(let t=0;t<3;t++){try{return await aiOnce(p,m)}catch(e){last=e;if(!(e&&e.retry))throw e;if(t<2)await new Promise(r=>setTimeout(r,2500*(t+1)))}}}
   throw last}
-G.sam=aiCall;
 if(sb){sb.auth.getSession().then(({data})=>{ready=true;U=data.session?data.session.user:null;if(U)sync();else render()});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){G.rec=true;tab="conta";setTimeout(render)}const n=s?s.user:null;if((n&&n.id)!==(U&&U.id)){U=n;if(U)sync();else render()}})}
 </script>
