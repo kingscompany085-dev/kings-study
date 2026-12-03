@@ -259,8 +259,8 @@ lem(){const c=S.cfg,p=("Notification"in window)?Notification.permission:"unsuppo
   <p class="mut" style="margin:0">Os avisos funcionam enquanto esta página estiver aberta em uma aba, mesmo em segundo plano. Com a aba fechada, o app não consegue avisar. Se o navegador bloquear as notificações, o aviso aparece dentro do app, com som, e o título da aba mostra quantos cartões estão pendentes.</p></div>`},
 loja(){if(!sb)return `<div class="empty"><h2>Loja indisponível</h2><p class="mut">A loja de baralhos precisa da conta configurada.</p></div>`;
   if(!U)return `<div class="empty"><h2>Entre para ver os baralhos</h2><button class="pri" data-a="tab" data-v="conta">Entrar</button></div>`;
-  const D=G.shop.decks,own=D.filter(d=>d.owned).length,off=!CL.pay&&own<D.length;
-  return `<h2>Baralhos prontos</h2><p class="mut">Conteúdo autoral para estudo, pago com Pix ou cartão. Depois de liberado, o baralho entra na sua revisão.${D.length?` ${pl(D.length,"baralho","baralhos")}, ${own?pl(own,"já é seu","já são seus"):"nenhum seu ainda"}.`:""}${off?" As compras não estão disponíveis agora.":""}</p><p class="${G.shop.ok?"ok":"err"}" aria-live="polite">${esc(G.shop.msg||"")}</p>${D.length?`<input id="lq" type="search" placeholder="Buscar baralho" aria-label="Buscar baralho" value="${esc(G.shop.q)}">`:""}<div id="lst">${lists.loja()}</div>`},
+  const D=G.shop.decks,own=D.filter(d=>d.owned).length,off=CL.plan&&!CL.pay&&own<D.length;
+  return `<h2>Baralhos prontos</h2><p class="mut">Conteúdo autoral para estudo, pago com Pix ou cartão. Depois de liberado, toque em Adicionar para o baralho entrar na sua revisão.${D.length?` ${pl(D.length,"baralho","baralhos")}, ${own?pl(own,"já é seu","já são seus"):"nenhum seu ainda"}.`:""}${off?" As compras não estão disponíveis agora.":""}</p><p class="${G.shop.ok?"ok":"err"}" aria-live="polite">${esc(G.shop.msg||"")}</p>${D.length?`<input id="lq" type="search" placeholder="Buscar baralho" aria-label="Buscar baralho" value="${esc(G.shop.q)}">`:""}<div id="lst">${lists.loja()}</div>`},
 conta(){const lg=`<p class="mut" style="margin:0"><a href="legal.html#termos" target="_blank">Termos de uso</a> · <a href="legal.html#privacidade" target="_blank">Política de privacidade</a></p>`;
   if(!sb)return `<div class="empty"><h2>Modo local</h2><p class="mut">Login e sincronização ainda não foram configurados neste app. Seus dados ficam só neste aparelho.</p></div><div class="f">${lg}</div>`;
   if(G.rec)return `<div class="f"><h2>Criar nova senha</h2><input id="np" type="password" placeholder="Nova senha (mín. 8)" aria-label="Nova senha" autocomplete="new-password"><button class="pri" data-a="newpw">Salvar nova senha</button><p class="${G.cerr?"err":"ok"}" aria-live="polite">${esc(G.cmsg||"")}</p></div>`;
@@ -316,13 +316,13 @@ async newpw(){const w=$("#np").value;if(w.length<8){G.cerr=true;G.cmsg="Use uma 
 async login(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";G.cerr=false;const{error}=await sb.auth.signInWithPassword({email:e,password:w});if(error){G.cmsg=cerr(error);G.cerr=true}render()},
 async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";G.cerr=true;render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";G.cerr=true;render();return}
   S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});const dup=!error&&data.user&&data.user.identities&&!data.user.identities.length;G.cerr=!!(error||dup);G.cmsg=error?cerr(error):dup?"Este e-mail já tem conta. Use Entrar ou Esqueci a senha.":(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
-buy(v){G.buy=v;if(CL.stripe)$("#pay").showModal();else return A.pay("mp")},
+buy(v){G.buy=v;if(CL.stripe&&CL.mp)$("#pay").showModal();else return A.pay(CL.stripe?"stripe":"mp")},
 portal(){G.buy="portal";return A.pay("stripe")},
 async pay(by){const v=G.buy;if(CL.stripe&&v!=="portal")$("#pay").close();G.shop.msg=G.cmsg="Abrindo o pagamento…";G.shop.ok=true;G.cerr=false;render();if(tab==="loja")toast("Abrindo o pagamento…");
   try{let em=U.email;if(v==="mensal"&&by==="mp"){em=prompt("E-mail da sua conta do Mercado Pago:",U.email);if(em===null){G.cmsg=G.shop.msg="";render();return}em=em.trim()||U.email}
     const{data}=await sb.auth.getSession();
     const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,email:em,provider:by})});
-    const j=await r.json();if(!r.ok||!j.url)throw r.status===409||r.status===404?j:0;location.href=j.url}
+    const j=await r.json();if(!r.ok||!j.url)throw r.status===409||r.status===404?j:0;if(v!=="portal")try{sessionStorage.setItem("ks_buy",v)}catch(e){}location.href=j.url}
   catch(e){G.shop.msg=G.cmsg=e&&e.error||"Não foi possível abrir o pagamento agora. Tente de novo.";G.cerr=true;G.shop.ok=false;render();if(tab==="loja")toast(G.shop.msg)}},
 async getdeck(v){if(G.gd||(S.lib||[]).includes(v))return;G.gd=true;G.shop.msg="";G.shop.ok=false;try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});if(!n)throw 0;(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.ok=true;G.shop.msg=pl(n,"cartão adicionado","cartões adicionados")+" à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}G.gd=false;render();toast(G.shop.msg)},
 async logout(){await pushNow();const{error}=await sb.auth.signOut();G.cerr=!!error;G.cmsg=error?"Não foi possível sair agora. Confira a internet e tente de novo.":"";if(!error)G.sv="";render()},
@@ -399,12 +399,19 @@ async function pushNow(){clearTimeout(_pt);_pt=0;const id=U&&U.id;if(!sb||!id)re
     const w=await sb.from("user_data").upsert({user_id:id,data:r&&r.data?merge(S,r.data):S,updated_at:new Date().toISOString()});return saved(!(w&&w.error))}catch(e){return saved(false)}}
 // No máximo um envio a cada 30 s (cada um baixa e sobe tudo); ao esconder a página, envia o que falta.
 function push(){if(!sb||!U||_pt)return;_pt=setTimeout(pushNow,30000);G.sv="Salvando na nuvem…";const e=$("#sv");if(e)e.textContent=G.sv}
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&_pt)pushNow()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh();else if(_pt)pushNow()});
+addEventListener("pageshow",e=>{if(e.persisted)fresh()});
+// Voltou da página de pagamento. Não afirma que foi pago (Pix pode demorar): diz onde a compra aparece.
+function bought(){let v;try{v=sessionStorage.getItem("ks_buy");sessionStorage.removeItem("ks_buy")}catch(e){}if(!v||!U)return false;
+  A.tab(v.startsWith("deck:")?"loja":"conta");G.shop.msg=G.cmsg="Se você pagou, a compra aparece aqui em instantes. Não pague de novo.";G.shop.ok=true;G.cerr=false;render();toast(G.cmsg);return true}
+// Voltou ao app: relê o que foi liberado e tira só o "Abrindo o pagamento…"; os outros avisos ficam.
+async function fresh(){if(!sb||!U||!ready||G.rec||bought()||tab!=="loja"&&tab!=="conta")return;const o="Abrindo o pagamento…",k=G.shop.msg===o?"":G.shop.msg,ok=G.shop.ok;if(G.cmsg===o)G.cmsg="";
+  await usage();if(tab!=="loja"){render();return}loadShop();G.shop.msg=k;G.shop.ok=ok}
 async function sync(){if(!sb||!U)return false;const id=U.id;let ok=false;
   try{claim()}catch(e){U=null;toast("Sem espaço para guardar os dados da outra conta neste aparelho. Você foi desconectado e nada foi misturado.");await sb.auth.signOut();render();return false}
   try{const{data,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(!U||U.id!==id)return false;
     if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;keepQ();render();save();ok=await pushNow()}}catch(e){}
-  saved(ok);await usage();render();return ok}
+  saved(ok);await usage();render();bought();return ok}
 async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted",msg:"Entre na sua conta para continuar."};
   const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t,apikey:CFG.SUPABASE_KEY},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
@@ -413,10 +420,10 @@ async function loadShop(){if(!sb||!U)return;G.shop.busy=true;G.shop.msg="";G.sho
   try{const r=await cloud({action:"list"},"deck");G.shop.decks=r.decks||[]}catch(e){G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
 // Plano grátis, sem cota de IA (a cota vem do servidor).
 const noAI=()=>CL.plan==="free"&&!CL.limit;
-async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,pay:r.pay}}catch(e){}}
+async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,mp:r.mp,pay:r.pay}}catch(e){}}
 function proBox(){const pr=CL.prices||{},b=(v,t,x,c="")=>pr[v]?`<button ${c}data-a="buy" data-v="${v}">${t} R$ ${Number(pr[v]).toFixed(2).replace(".",",")} (${x})</button>`:"";
-  return `<div class="f"><h2>Plano Pro</h2><p class="mut" style="margin:0">IA incluída, com limite mensal, para gerar cartões${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}. Pagamento seguro pelo Mercado Pago${CL.stripe?" ou pelo Stripe":""}.</p>
-  ${b("mensal","Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b("mes","30 dias","Pix ou cartão")}${b("anual","1 ano","Pix ou cartão")}${b("creditos","50 gerações de IA avulsas","Pix ou cartão, não vencem")}${Object.keys(pr).length?"":`<p class="mut" style="margin:0">As compras do Pro e de créditos não estão disponíveis agora.</p>`}${CL.stripe?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
+  return `<div class="f"><h2>Plano Pro</h2><p class="mut" style="margin:0">IA incluída, com limite mensal, para gerar cartões${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}.${CL.pay?" Pagamento seguro pelo "+[CL.mp&&"Mercado Pago",CL.stripe&&"Stripe"].filter(Boolean).join(" ou pelo ")+".":""}</p>
+  ${b("mensal","Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b("mes","30 dias","Pix ou cartão")}${b("anual","1 ano","Pix ou cartão")}${b("creditos","50 gerações de IA avulsas","Pix ou cartão, não vencem")}${Object.keys(pr).length||!CL.plan?"":`<p class="mut" style="margin:0">As compras do Pro e de créditos não estão disponíveis agora.</p>`}${CL.stripe?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
 const cerr=e=>/rate limit/i.test(e.message)?"Muitos e-mails enviados agora. Espere até uma hora e tente de novo.":/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
 function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
   const top=`<select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).filter(k=>k!=="cloud"||sb).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>`;
