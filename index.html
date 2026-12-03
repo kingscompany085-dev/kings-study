@@ -87,7 +87,7 @@ input[type=checkbox]{min-height:0;accent-color:var(--acc)}
 .bk{font:400 20px/1.55 var(--fb);white-space:pre-wrap;overflow-wrap:anywhere}
 /* Só a ação que pediu anima (classe no main): outras renderizações não repetem o movimento. */
 @keyframes rv{from{opacity:.3;transform:translateY(8px)}}@keyframes nx{from{opacity:.3;transform:translateX(16px)}}@keyframes gw{from{transform:scaleX(var(--f))}}
-#ts,#pay[open],.a-tab{animation:rv .22s var(--ease)}.a-flip :is(.bk,.gr){animation:rv .25s var(--ease)}.a-next .card{animation:nx .25s var(--ease)}.a-next .prog i{animation:gw .35s var(--ease)}
+#ts,.a-tab{animation:rv .22s var(--ease)}.a-flip :is(.bk,.gr){animation:rv .25s var(--ease)}.a-next .card{animation:nx .25s var(--ease)}.a-next .prog i{animation:gw .35s var(--ease)}
 ::view-transition{pointer-events:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 hr{border:0;border-top:1px solid var(--rule);width:100%;margin:24px 0}
@@ -111,7 +111,6 @@ hr{border:0;border-top:1px solid var(--rule);width:100%;margin:24px 0}
 .f h2{margin:0;font-size:20px;line-height:1.2}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.f>p:empty{margin-top:-12px!important}.row>select{margin:0}
 .f>button{justify-self:start}
 main>p.mut+.f,main>h2+.f{margin-top:16px}
-#pay{width:min(400px,calc(100% - 40px));border:1px solid var(--rule-2);border-radius:16px;padding:24px;background:var(--surf);color:var(--ink)}#pay[open]{display:grid;gap:12px}#pay h2{margin:0 0 4px}#pay button{width:100%}#pay::backdrop{background:oklch(0% 0 0/.5)}
 .inv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--rule)}.inv div{display:flex;flex-wrap:wrap;gap:8px}
 .li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
 .li>div:first-child{min-width:0;flex:1}.li.ck,.dk{align-items:center}.acts{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}.li p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -131,8 +130,7 @@ main>p.mut+.f,main>h2+.f{margin-top:16px}
 [data-read] #rf{display:block;position:fixed;inset:0;pointer-events:none;z-index:1000;background:var(--warm);mix-blend-mode:multiply;opacity:var(--rl,.3)}
 .rl{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-bottom:20px;font-size:14px}.rl label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.rl label:first-child{flex:1;min-width:140px}
 .rl input{width:auto;border:0;background:none;padding:0;accent-color:var(--brand-ink)}.rl input[type=range]{flex:1;min-width:0}
-[data-gray] :is(.side,.hd,nav,main,#ad,#ts,#pay){filter:grayscale(1)}[data-gray],[data-gray] body{background:oklch(from var(--paper) l 0 0)}
-[data-read] #pay::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--warm);mix-blend-mode:multiply;opacity:var(--rl,.3)}
+[data-gray] :is(.side,.hd,nav,main,#ad,#ts){filter:grayscale(1)}[data-gray],[data-gray] body{background:oklch(from var(--paper) l 0 0)}
 @media (max-width:480px){.fr{font-size:26px}.card{padding:32px 20px;min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.chips button{padding:8px 12px;white-space:nowrap}.li:is(.ck,.dk){flex-wrap:wrap}.li:is(.ck,.dk)>div:first-child{flex-basis:100%}.dk .ok{text-align:left}.f{padding:20px}h1{font-size:24px}.top{gap:8px}.tools button{padding:4px 8px;min-width:44px}main .st{grid-template-columns:1fr 1fr;gap:16px}#tm{font-size:60px}.bars{gap:2px}.bars b{font-size:11px;letter-spacing:-.04em}}
 @media (max-width:959px){main{min-height:calc(100dvh - 53px)}#ts{bottom:auto;top:calc(var(--tt,61px) + env(safe-area-inset-top,0px))}.card{scroll-margin-top:69px}}
 @media (min-width:761px) and (max-width:959px){.hd{padding-inline:calc((100% - 720px)/2)}nav{padding-inline:calc((100% - 720px)/2 - 12px)}}
@@ -153,7 +151,7 @@ main,#ad{max-width:none;margin:0 0 0 264px;padding-inline:max(40px,calc((100% - 
 </style>
 </head>
 <body>
-<div id="rf" aria-hidden="true"></div><div id="app"></div><dialog id="pay" aria-labelledby="payt"><h2 id="payt">Como quer pagar?</h2><button class="pri" data-a="pay" data-v="mp">Mercado Pago</button><button data-a="pay" data-v="stripe">Stripe</button><form method="dialog"><button>Cancelar</button></form></dialog><aside id="ad" aria-label="Publicidade" hidden></aside>
+<div id="rf" aria-hidden="true"></div><div id="app"></div><aside id="ad" aria-label="Publicidade" hidden></aside>
 <script>
 const K="kingsstudy1";
 let S={cards:[],log:{},focus:{}};
@@ -320,12 +318,10 @@ async newpw(){const w=$("#np").value;if(w.length<8){G.cerr=true;G.cmsg="Use uma 
 async login(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";G.cerr=false;const{error}=await sb.auth.signInWithPassword({email:e,password:w});if(error){G.cmsg=cerr(error);G.cerr=true}render()},
 async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";G.cerr=true;render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";G.cerr=true;render();return}
   S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});const dup=!error&&data.user&&data.user.identities&&!data.user.identities.length;G.cerr=!!(error||dup);G.cmsg=error?cerr(error):dup?"Este e-mail já tem conta. Use Entrar ou Esqueci a senha.":(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
-buy(v){G.buy=v;if(CL.stripe&&CL.mp)$("#pay").showModal();else return A.pay(CL.stripe?"stripe":"mp")},
-portal(){G.buy="portal";return A.pay("stripe")},
-async pay(by){const v=G.buy;if(CL.stripe&&v!=="portal")$("#pay").close();G.shop.msg=G.cmsg="Abrindo o pagamento…";G.shop.ok=true;G.cerr=false;render();if(tab==="loja")toast("Abrindo o pagamento…");
-  try{let em=U.email;if(v==="mensal"&&by==="mp"){em=prompt("E-mail da sua conta do Mercado Pago:",U.email);if(em===null){G.cmsg=G.shop.msg="";render();return}em=em.trim()||U.email}
-    const{data}=await sb.auth.getSession();
-    const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,email:em,provider:by})});
+portal(){return A.buy("portal")},
+async buy(v){G.shop.msg=G.cmsg="Abrindo o pagamento…";G.shop.ok=true;G.cerr=false;render();if(tab==="loja")toast("Abrindo o pagamento…");
+  try{const{data}=await sb.auth.getSession();
+    const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,provider:"stripe"})});
     const j=await r.json();if(!r.ok||!j.url)throw r.status===409||r.status===404?j:0;if(v!=="portal")try{sessionStorage.setItem("ks_buy",v)}catch(e){}location.href=j.url}
   catch(e){G.shop.msg=G.cmsg=e&&e.error||"Não foi possível abrir o pagamento agora. Tente de novo.";G.cerr=true;G.shop.ok=false;render();if(tab==="loja")toast(G.shop.msg)}},
 async getdeck(v){if(G.gd||(S.lib||[]).includes(v))return;G.gd=true;G.shop.msg="";G.shop.ok=false;try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});if(!n)throw 0;(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.ok=true;G.shop.msg=pl(n,"cartão adicionado","cartões adicionados")+" à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}G.gd=false;render();toast(G.shop.msg)},
@@ -424,9 +420,9 @@ async function loadShop(){if(!sb||!U)return;G.shop.busy=true;G.shop.msg="";G.sho
   try{const r=await cloud({action:"list"},"deck");G.shop.decks=r.decks||[]}catch(e){G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
 // Plano grátis, sem cota de IA (a cota vem do servidor).
 const noAI=()=>CL.plan==="free"&&!CL.limit;
-async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,mp:r.mp,pay:r.pay}}catch(e){}}
+async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,pay:r.pay}}catch(e){}}
 function proBox(){const pr=CL.prices||{},b=(v,t,x,c="")=>pr[v]?`<button ${c}data-a="buy" data-v="${v}">${t} R$ ${Number(pr[v]).toFixed(2).replace(".",",")} (${x})</button>`:"";
-  return `<div class="f"><h2>Plano Pro</h2><p class="mut" style="margin:0">IA incluída, com limite mensal, para gerar cartões${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}.${CL.pay?" Pagamento seguro pelo "+[CL.mp&&"Mercado Pago",CL.stripe&&"Stripe"].filter(Boolean).join(" ou pelo ")+".":""}</p>
+  return `<div class="f"><h2>Plano Pro</h2><p class="mut" style="margin:0">IA incluída, com limite mensal, para gerar cartões${CL.until?` · ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}.${CL.pay?" Pagamento seguro pelo Stripe.":""}</p>
   ${b("mensal","Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b("mes","30 dias","Pix ou cartão")}${b("anual","1 ano","Pix ou cartão")}${b("creditos","50 gerações de IA avulsas","Pix ou cartão, não vencem")}${Object.keys(pr).length||!CL.plan?"":`<p class="mut" style="margin:0">As compras do Pro e de créditos não estão disponíveis agora.</p>`}${CL.stripe?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
 const cerr=e=>/rate limit/i.test(e.message)?"Muitos e-mails enviados agora. Espere até uma hora e tente de novo.":/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
 function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
