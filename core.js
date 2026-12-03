@@ -9,10 +9,10 @@
     return { iv, ease: e, rp: rp + 1 };
   }
   function merge(a, b) {
-    const dl = [...new Set([...(a.del || []), ...(b.del || [])])], m = {};
+    const del = new Set([...(a.del || []), ...(b.del || [])]), dl = [...del], m = {};
     // vence a cópia alterada por último (mt; cartão antigo sem mt conta 0); empate: a com mais repetições
     const newer = (c, o) => (c.mt || 0) !== (o.mt || 0) ? (c.mt || 0) > (o.mt || 0) : (c.rp || 0) > (o.rp || 0);
-    [...(b.cards || []), ...(a.cards || [])].forEach(c => { if (dl.includes(c.id)) return; const o = m[c.id]; if (!o || newer(c, o)) m[c.id] = c; });
+    [...(b.cards || []), ...(a.cards || [])].forEach(c => { if (del.has(c.id)) return; const o = m[c.id]; if (!o || newer(c, o)) m[c.id] = c; });
     const mx = (x, y, f) => { const r = { ...x }; for (const k in y) r[k] = f(x[k], y[k]); return r; };
     return {
       cards: Object.values(m), del: dl, cons: a.cons || b.cons, cfg: ((b.cfg || {}).mt || 0) > ((a.cfg || {}).mt || 0) ? b.cfg : a.cfg, lib: [...new Set([...(a.lib || []), ...(b.lib || [])])],

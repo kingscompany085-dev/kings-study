@@ -146,7 +146,7 @@ const cfgKey=()=>JSON.stringify({...S.cfg,mt:0});fixCfg();let cfgWas=cfgKey();
 const CFG=window.KS_CONFIG||{};let sb=null,U=null,CL={plan:"",used:0,limit:0};
 try{if(CFG.SUPABASE_URL&&window.supabase)sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY)}catch(e){}
 let ready=!sb,adOn=false;
-const save=()=>{S.ts=Date.now();if(cfgKey()!==cfgWas){S.cfg.mt=S.ts;cfgWas=cfgKey()}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}push()};
+const save=()=>{S.ts=Date.now();if(cfgKey()!==cfgWas){S.cfg.mt=Math.max(S.ts,(S.cfg.mt||0)+1);cfgWas=cfgKey()}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Armazenamento cheio: as últimas mudanças não foram salvas neste aparelho. Exporte um backup em Cartões.")}push()};
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -154,10 +154,10 @@ let tab="rev",deck="",queue=[],flip=false,seen=0,total=0,msg="";
 let F=25,T={mode:"foco",len:25,left:1500,end:0,run:false,done:0};
 let G={items:[],busy:false,err:"",ok:"",sel:{},sam:undefined,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8,shop:{decks:[],busy:false,msg:""}};
 
-function buildQ(){const d=day();queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;flip=false}
+function buildQ(){const d=day();if(deck&&!S.cards.some(c=>c.d===deck))deck="";queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;flip=false}
 const lbl=iv=>iv===0?"hoje":iv<30?iv+" d":iv<365?Math.round(iv/30)+" m":(iv/365).toFixed(1)+" a";
 function grade(q){const c=S.cards.find(x=>x.id===queue[0]);if(!c)return;const r=sched(c,q),d=day();
-  Object.assign(c,{iv:r.iv,ease:r.ease,rp:r.rp,due:d+r.iv,mt:Date.now()});if(q===0)c.lapses=(c.lapses||0)+1;c.at=r.iv===0?Date.now()+6e5:atDay(d+r.iv);c.nt=0;
+  Object.assign(c,{iv:r.iv,ease:r.ease,rp:r.rp,due:d+r.iv,mt:Math.max(Date.now(),(c.mt||0)+1)});if(q===0)c.lapses=(c.lapses||0)+1;c.at=r.iv===0?Date.now()+6e5:atDay(d+r.iv);c.nt=0;
   const L=S.log[d]||(S.log[d]={r:0,c:0});L.r++;if(q>0)L.c++;
   const id=queue.shift();if(q===0)queue.push(id);else seen++;flip=false;save();render()}
 function stats(){const d=day();let st=0,x=S.log[d]&&S.log[d].r?d:d-1;while(S.log[x]&&S.log[x].r){st++;x--}
@@ -167,7 +167,7 @@ const mk=(f,b,dk)=>({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),d:d
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const off=()=>(565.5*(1-T.left/(T.len*60))).toFixed(1);
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(a.currentTime+.5)}catch(e){}}
-function finish(){T.run=false;if(S.cfg.focusN)notify(T.mode==="foco"?"Foco concluído":"Pausa encerrada",T.mode==="foco"?"Hora de uma pausa.":"Vamos voltar ao foco.");else beep();
+function finish(){T.run=false;if(S.cfg.focusN)notify(T.mode==="foco"?"Foco concluído":"Pausa encerrada",T.mode==="foco"?"Hora de uma pausa.":"Vamos voltar ao foco.");
   if(T.mode==="foco"){S.focus[day()]=(S.focus[day()]||0)+T.len;T.done++;T.mode=T.done%4===0?"longa":"pausa";T.len=T.mode==="pausa"?5:15}
   else{T.mode="foco";T.len=F}
   T.left=T.len*60;save();render()}
@@ -180,7 +180,7 @@ function notify(t,b){toast(t+": "+b);try{if("Notification"in window&&Notificatio
 function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number);return d*864e5+new Date().getTimezoneOffset()*6e4+(h*60+m)*6e4}
 const retime=()=>S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});
 function fmtAt(t){const o=new Date(t),h=String(o.getHours()).padStart(2,"0")+":"+String(o.getMinutes()).padStart(2,"0"),df=Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)-day();return df<=0?"hoje "+h:df===1?"amanhã "+h:String(o.getDate()).padStart(2,"0")+"/"+String(o.getMonth()+1).padStart(2,"0")+" "+h}
-setInterval(()=>{if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+v[0].f.slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
+setInterval(()=>{if(tab==="rev"&&!queue.length&&S.cards.some(c=>c.due<=day()&&(!deck||c.d===deck))){buildQ();render()}if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+v[0].f.slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
 const emsg=e=>e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo."+(AIERR?" Detalhe: "+AIERR:"");
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
@@ -258,8 +258,9 @@ function ad(){const a=$("#ad"),on=!!(CFG.ADSENSE_CLIENT&&CFG.ADSENSE_SLOT&&ready
   a.innerHTML=`<p class="mut">Publicidade</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(CFG.ADSENSE_CLIENT)}" data-ad-slot="${esc(CFG.ADSENSE_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
   const q=window.adsbygoogle=window.adsbygoogle||[];q.requestNonPersonalizedAds=1;q.push({});
   loadScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(CFG.ADSENSE_CLIENT)).catch(()=>{CFG.ADSENSE_CLIENT="";a.hidden=true})}
-function render(){applyPrefs();const{due,st}=stats();document.title=(due?"("+due+") ":"")+"Kings Study";
-  $("#app").innerHTML=`<div class="side"><header class="hd"><div class="top"><h1>Kings Study</h1><div class="tools"><button data-a="look" aria-expanded="${!!G.look}" aria-pressed="${!!G.look}">Cor</button><button data-a="theme" aria-pressed="${document.documentElement.dataset.theme==="dark"}">Escuro</button><button data-a="cfg" data-v="read" aria-pressed="${!!S.cfg.read}">Leitura</button></div></div>${G.look?`<fieldset class="pal"><legend>Cor do app</legend>${COLORS.map(([n,c])=>`<button data-a="color" data-v="${c}" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${S.cfg.color===c}"></button>`).join("")}<label><input type="color" id="cor" value="${esc(S.cfg.color)}">Outra cor</label></fieldset>`:""}${S.cfg.read?`<div class="rl"><label>Intensidade<input type="range" id="rl" min="0" max="100" value="${S.cfg.rl}" aria-label="Intensidade do filtro de leitura"></label><label><input type="checkbox" data-a="cfg" data-v="gray" ${S.cfg.gray?"checked":""}>Tons de cinza</label></div>`:""}<div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div></header><nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"],["loja","Loja"],["conta",U?"Conta":"Entrar"]].map(([k,n])=>`<button class="${tab===k?"on":""}" ${tab===k?`aria-current="page"`:""} data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav></div><main>${views[tab]()}${sb&&ready&&!U&&S.cards.length&&!S.cfg.noinv&&(tab==="rev"||tab==="cards"||tab==="prog")?`<div class="inv"><p>Seus dados estão só neste aparelho.</p><div><button data-a="tab" data-v="conta">Entrar e salvar tudo</button><button data-a="noinv">Agora não</button></div></div>`:""}</main>`;$("nav").scrollLeft=$("nav .on").offsetLeft-40;ad()}
+const KEEP=["nd","nf","nb","bk","bj","ce","cp","ac","np"];let shown="";
+function render(){const old=shown===tab?KEEP.map(i=>[i,$("#"+i)]).filter(x=>x[1]).map(([i,e])=>[i,e.value,e.checked]):[],act=document.activeElement&&document.activeElement.id;shown=tab;applyPrefs();const{due,st}=stats();document.title=(due?"("+due+") ":"")+"Kings Study";
+  $("#app").innerHTML=`<div class="side"><header class="hd"><div class="top"><h1>Kings Study</h1><div class="tools"><button data-a="look" aria-expanded="${!!G.look}" aria-pressed="${!!G.look}">Cor</button><button data-a="theme" aria-pressed="${document.documentElement.dataset.theme==="dark"}">Escuro</button><button data-a="cfg" data-v="read" aria-pressed="${!!S.cfg.read}">Leitura</button></div></div>${G.look?`<fieldset class="pal"><legend>Cor do app</legend>${COLORS.map(([n,c])=>`<button data-a="color" data-v="${c}" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${S.cfg.color===c}"></button>`).join("")}<label><input type="color" id="cor" value="${esc(S.cfg.color)}">Outra cor</label></fieldset>`:""}${S.cfg.read?`<div class="rl"><label>Intensidade<input type="range" id="rl" min="0" max="100" value="${S.cfg.rl}" aria-label="Intensidade do filtro de leitura"></label><label><input type="checkbox" data-a="cfg" data-v="gray" ${S.cfg.gray?"checked":""}>Tons de cinza</label></div>`:""}<div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div></header><nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"],["loja","Loja"],["conta",U?"Conta":"Entrar"]].map(([k,n])=>`<button class="${tab===k?"on":""}" ${tab===k?`aria-current="page"`:""} data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav></div><main>${views[tab]()}${sb&&ready&&!U&&S.cards.length&&!S.cfg.noinv&&(tab==="rev"||tab==="cards"||tab==="prog")?`<div class="inv"><p>Seus dados estão só neste aparelho.</p><div><button data-a="tab" data-v="conta">Entrar e salvar tudo</button><button data-a="noinv">Agora não</button></div></div>`:""}</main>`;old.forEach(([i,v,c])=>{const e=$("#"+i);if(e){e.value=v;e.checked=c}});if(KEEP.includes(act)&&$("#"+act))$("#"+act).focus();$("nav").scrollLeft=$("nav .on").offsetLeft-40;ad()}
 
 const A={
 tab(v){tab=v;if(v==="rev")buildQ();render();if(v==="loja")loadShop()},
@@ -278,13 +279,13 @@ async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").
 buy(v){G.buy=v;if(CFG.STRIPE)$("#pay").showModal();else return A.pay("mp")},
 portal(){G.buy="portal";return A.pay("stripe")},
 async pay(by){const v=G.buy;if(CFG.STRIPE&&v!=="portal")$("#pay").close();G.shop.msg="";G.cmsg="Abrindo o pagamento…";G.cerr=false;render();
-  try{let em=U.email;if(v==="mensal"&&by==="mp")em=(prompt("E-mail da sua conta do Mercado Pago:",U.email)||"").trim()||U.email;
+  try{let em=U.email;if(v==="mensal"&&by==="mp"){em=prompt("E-mail da sua conta do Mercado Pago:",U.email);if(em===null){G.cmsg="";render();return}em=em.trim()||U.email}
     const{data}=await sb.auth.getSession();
     const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,email:em,provider:by})});
     const j=await r.json();if(!r.ok||!j.url)throw r.status===409||r.status===404?j:0;location.href=j.url}
   catch(e){G.shop.msg=G.cmsg=e&&e.error||"Não foi possível abrir o pagamento agora. Tente de novo.";G.cerr=true;render()}},
-async getdeck(v){G.shop.msg="";try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.msg=n+" cartões adicionados à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}render()},
-async logout(){await pushNow();G.sv="";await sb.auth.signOut();G.cmsg="";G.cerr=false;render()},
+async getdeck(v){if(G.gd||(S.lib||[]).includes(v))return;G.gd=true;G.shop.msg="";try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});if(!n)throw 0;(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.msg=n+" cartões adicionados à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}G.gd=false;render()},
+async logout(){await pushNow();const{error}=await sb.auth.signOut();G.cerr=!!error;G.cmsg=error?"Não foi possível sair agora. Confira a internet e tente de novo.":"";if(!error)G.sv="";render()},
 async syncnow(){G.cmsg="Sincronizando…";G.cerr=false;render();const ok=await sync();G.cerr=!ok;G.cmsg=ok?"Sincronizado.":"Não foi possível sincronizar agora. Seus dados continuam neste aparelho.";render()},
 async delacct(){if(!confirm("Apagar sua conta e todos os dados da nuvem? Isso não pode ser desfeito."))return;G.dmsg="";try{clearTimeout(_pt);await cloud({action:"delete"});delete S.own;U=null;save();await sb.auth.signOut();G.cmsg="Conta e dados da nuvem apagados.";G.cerr=false}catch(e){G.dmsg=(e&&e.msg)||"Não foi possível apagar agora. Tente de novo ou fale com o suporte."}render()},
 async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
@@ -296,7 +297,7 @@ async genpdf(){if(G.busy||!G.sam||!G.pdf)return;G.deck=$("#gd").value.trim();G.p
     (o.cards||[]).forEach(x=>{if(x&&x.f&&x.b&&!sf.has(x.f)){sf.add(x.f);all.push({f:String(x.f),b:String(x.b)})}})}}
   catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
   G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
-addsel(){const dk=G.deck;let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
+addsel(){const dk=G.deck.trim();let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
 async gen(){if(G.busy||!G.sam)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
   if(G.txt.length<3){G.err="Cole um texto ou escreva um tema.";render();return}
   G.busy=true;G.err="";G.items=[];render();
@@ -309,7 +310,7 @@ flip(){flip=true;render()},
 look(){G.look=!G.look;render()},
 color(v){S.cfg.color=v;save();render()},
 theme(){S.cfg.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save();render()},
-grade(v){grade(+v)},
+grade(v){if(flip)grade(+v)},
 deck(v){deck=v;buildQ();render()},
 len(v){if(T.run)return;F=+v;if(T.mode==="foco"){T.len=F;T.left=F*60}render()},
 toggle(){if(T.run){T.run=false}else{T.run=true;T.end=Date.now()+T.left*1000}render()},
@@ -317,18 +318,20 @@ reset(){T.run=false;T.left=T.len*60;render()},
 skip(){T.run=false;T.mode=T.mode==="foco"?"pausa":"foco";T.len=T.mode==="foco"?F:5;T.left=T.len*60;render()},
 add(){const f=$("#nf").value.trim(),b=$("#nb").value.trim(),dk=$("#nd").value.trim();
   if(!f||!b){msg="Preencha frente e verso.";render();return}
-  S.cards.push(mk(f,b,dk));save();msg="Cartão adicionado.";render();$("#nd").value=dk},
-bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>l.split(/\s*[|;\t]\s*/)).filter(p=>p[0]&&p[1]);
-  L.forEach(p=>S.cards.push(mk(p[0].trim(),p[1].trim(),dk)));save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
+  S.cards.push(mk(f,b,dk));$("#nf").value=$("#nb").value="";save();msg="Cartão adicionado.";render()},
+bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>{const s=["|","\t",";"].find(x=>l.includes(x)),i=l.indexOf(s);return s?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[]}).filter(p=>p[0]&&p[1]);
+  L.forEach(p=>S.cards.push(mk(p[0],p[1],dk)));if(L.length)$("#bk").value="";save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
 del(v){S.cards=S.cards.filter(c=>c.id!==v);(S.del=S.del||[]).push(v);save();render()},
 exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
-imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));S={cards:o.cards.filter(c=>c&&/^[\w-]+$/.test(c.id)),log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
+imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;if(S.cards.length&&!confirm("Importar substitui os cartões e o histórico deste aparelho. Continuar?"))return;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));const dl=S.del||[];S={cards:o.cards.filter(c=>c&&/^[\w-]+$/.test(c.id)).map(c=>dl.includes(c.id)?{...c,id:mk().id}:c),del:dl,lib:S.lib,cons:S.cons,log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};$("#bj").value="";save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.id==="cor")A.color(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;delete AI.fb;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";retime();save();render()}});
-document.addEventListener("input",e=>{if(e.target.id==="cor"){S.cfg.color=e.target.value;applyPrefs();save()}if(e.target.id==="rl"){S.cfg.rl=+e.target.value;applyPrefs();save()}});
-document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length)return;
-  if(!flip&&(e.key===" "||e.key==="Enter")){e.preventDefault();A.flip()}
+// Outra aba salvou: junta com o que está aqui, senão o próximo save apagaria o dela. Só da mesma conta.
+addEventListener("storage",e=>{if(e.key!==K||!e.newValue)return;const o=JSON.parse(e.newValue);if(o.own!==S.own)return;S=Object.assign(merge(S,o),{own:S.own});fixCfg();cfgWas=cfgKey();queue=queue.filter(i=>S.cards.some(c=>c.id===i));if(!queue.length)buildQ();render()});
+document.addEventListener("input",e=>{if(e.target.id==="gd")G.deck=e.target.value;if(e.target.id==="gt")G.txt=e.target.value;if(e.target.id==="cor"){S.cfg.color=e.target.value;applyPrefs();save()}if(e.target.id==="rl"){S.cfg.rl=+e.target.value;applyPrefs();save()}});
+document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(!flip&&(e.key===" "||e.key==="Enter")&&!e.target.closest("button,a")){e.preventDefault();A.flip()}
   else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
 buildQ();render();
 let AIERR="",LASTTXT="";
@@ -340,14 +343,15 @@ const saveAI=()=>{try{localStorage.setItem("ks_ai",JSON.stringify(AI))}catch(e){
 var _pt;
 function saved(ok){G.sv=ok?"Tudo salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".":"Ainda não salvo na nuvem. O app tenta de novo na próxima alteração.";const e=$("#sv");if(e)e.textContent=G.sv;return ok}
 // Dados deste aparelho que são de outra conta ficam guardados à parte, nunca entram na conta atual.
-function claim(){const o=S.own;if(o===U.id)return;if(o){localStorage.setItem(K+"_"+o,JSON.stringify(S));S=Object.assign({cards:[],log:{},focus:{}},JSON.parse(localStorage.getItem(K+"_"+U.id)||"{}"),{cfg:{...S.cfg,mt:0}});buildQ()}S.own=U.id}
+function claim(){const o=S.own;if(o===U.id)return;if(o){localStorage.setItem(K+"_"+o,JSON.stringify(S));S=Object.assign({cards:[],log:{},focus:{},cfg:{...S.cfg,mt:0}},JSON.parse(localStorage.getItem(K+"_"+U.id)||"{}"));fixCfg();cfgWas=cfgKey();buildQ()}S.own=U.id}
 async function pushNow(){clearTimeout(_pt);const id=U&&U.id;if(!sb||!id)return false;
   try{const{data:r,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(error)return saved(false);if(!U||U.id!==id||S.own!==id)return false;
     const w=await sb.from("user_data").upsert({user_id:id,data:r&&r.data?merge(S,r.data):S,updated_at:new Date().toISOString()});return saved(!(w&&w.error))}catch(e){return saved(false)}}
 function push(){if(!sb||!U)return;clearTimeout(_pt);_pt=setTimeout(pushNow,2000)}
 async function sync(){if(!sb||!U)return false;const id=U.id;let ok=false;
-  try{claim();const{data,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(!U||U.id!==id)return false;
-    if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;buildQ();save();ok=await pushNow()}}catch(e){}
+  try{claim()}catch(e){U=null;toast("Sem espaço para guardar os dados da outra conta neste aparelho. Você foi desconectado e nada foi misturado.");await sb.auth.signOut();render();return false}
+  try{const{data,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(!U||U.id!==id)return false;
+    if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;buildQ();render();save();ok=await pushNow()}}catch(e){}
   saved(ok);await usage();render();return ok}
 async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted"};
   const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t,apikey:CFG.SUPABASE_KEY},body:JSON.stringify(body)});
