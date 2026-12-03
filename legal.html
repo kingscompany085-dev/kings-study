@@ -13,12 +13,12 @@
 :root{color-scheme:light;--brand:#d60000;--warm:oklch(82% .13 70);--paper:oklch(97.6% .008 265);--ink:oklch(24% .05 265);--link:oklch(from var(--brand) min(l,.52) c h);--fd:"Vollkorn",ui-serif,Georgia,serif;--fb:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif}
 :root[data-theme="dark"]{color-scheme:dark;--paper:oklch(19% .03 265);--ink:oklch(94% .012 85);--link:oklch(from var(--brand) max(l,.74) min(c,.15) h)}
 *{box-sizing:border-box}html,body{overflow-x:clip}
-body{font:400 16px/1.6 var(--fb);max-width:720px;margin:0 auto;padding:32px 20px 64px;background:var(--paper);color:var(--ink);border-top:8px solid var(--brand)}
+body{font:400 16px/1.6 var(--fb);max-width:720px;margin:0 auto;padding:32px 20px 64px;background:var(--paper);color:var(--ink);}html{border-top:8px solid var(--link)}[data-gray],[data-gray] body{background:oklch(from var(--paper) l 0 0)}html[data-gray]{border-top-color:oklch(from var(--link) l 0 0)}
 h1,h2{font-family:var(--fd);font-weight:600;font-synthesis:none;letter-spacing:-.012em;line-height:1.1;text-wrap:balance;overflow-wrap:break-word}
 h1{font-size:40px;margin:16px 0}
-h2{font-size:28px;margin:48px 0 16px;padding-top:16px;border-top:3px solid var(--brand)}
+h2{font-size:28px;margin:48px 0 16px;padding-top:16px;border-top:3px solid var(--link)}
 p{margin:0 0 16px;max-width:65ch}
-a{color:var(--link);text-underline-offset:.16em}a:hover{text-decoration-thickness:2px}a:active{opacity:.8}
+a{color:var(--link);text-underline-offset:.16em;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}a:active{opacity:.8}
 #rf{display:none}
 [data-gray] body>:not(#rf){filter:grayscale(1)}
 [data-read] #rf{display:block;position:fixed;inset:0;pointer-events:none;z-index:1000;background:var(--warm);mix-blend-mode:multiply;opacity:var(--rl,.3)}
@@ -43,7 +43,7 @@ a{color:var(--link);text-underline-offset:.16em}a:hover{text-decoration-thicknes
 <p><b>Controlador.</b> Carlos Henrique, contato do encarregado (DPO): kingscompany085@gmail.com.</p>
 <p><b>Dados que tratamos.</b> E-mail e senha (a senha é guardada de forma protegida pelo provedor de autenticação); seus cartões, baralhos, histórico de revisões, minutos de foco e configurações; contagem de usos da IA; data de aceite destes termos.</p>
 <p><b>Para que usamos.</b> Para criar e manter sua conta, sincronizar seus dados entre aparelhos, aplicar os limites de uso e prestar o serviço. A base legal é a execução do contrato com você. Não usamos seus cartões, histórico ou dados da conta para publicidade e não os vendemos.</p>
-<p><b>Compartilhamento.</b> Usamos prestadores para operar o serviço: hospedagem e banco de dados (Supabase) provedor de IA (Google Gemini) e processamento de pagamentos (Mercado Pago ou Stripe). Não armazenamos dados do seu cartão; eles são tratados pelo processador de pagamento. Quando você gera cartões, o texto que você envia é transmitido ao provedor de IA para produzir a resposta. Não envie dados pessoais sensíveis nos textos e PDFs.</p>
+<p><b>Compartilhamento.</b> Usamos prestadores para operar o serviço: hospedagem e banco de dados (Supabase) provedor de IA (Google Gemini) e processamento de pagamentos (Mercado Pago ou Stripe). As fontes do site vêm do Google Fonts, que recebe o endereço IP de quem abre a página. Não armazenamos dados do seu cartão; eles são tratados pelo processador de pagamento. Quando você gera cartões, o texto que você envia é transmitido ao provedor de IA para produzir a resposta. Não envie dados pessoais sensíveis nos textos e PDFs.</p>
 <p><b>Anúncios.</b> Quem não tem o plano Pro pode ver anúncios do Google AdSense, pedidos na forma não personalizada. Mesmo assim, o Google e seus parceiros recebem dados como endereço IP e podem usar cookies para limitar repetições, medir resultados e evitar fraudes. Saiba como o Google usa esses dados em <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</p>
 <p><b>Dados no seu aparelho.</b> O app guarda uma cópia dos seus dados no armazenamento local do navegador. Se você usar o modo sem conta, os dados ficam somente nele.</p>
 <p><b>Por quanto tempo.</b> Mantemos seus dados enquanto sua conta existir. Ao excluir a conta pelo app, apagamos os dados da nuvem.</p>
