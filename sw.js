@@ -1,4 +1,4 @@
-const C="kings-study-v31",F=["./","manifest.json","icon-192.png","icon-512.png","config.js","core.js","vendor/supabase.js","legal.html"];
+const C="kings-study-v32",F=["./","manifest.json","icon-192.png","icon-512.png","config.js","core.js","vendor/supabase.js","legal.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith("kings-study-")).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;const k=e.request.url.split("?")[0];// sem a query: ?fbclid= e ?utm_ não viram cópias novas
