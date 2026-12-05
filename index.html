@@ -8,8 +8,8 @@
 <meta property="og:image" content="https://kingscompany085-dev.github.io/kings-study/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kings Study: flashcards e revisão espaçada">
 <script src="config.js"></script><script src="core.js"></script><script src="vendor/supabase.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#d60000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kings Study"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{var c=(JSON.parse(localStorage.getItem("kingsstudy1"))||{}).cfg||{},t=c.theme||"auto",r=document.documentElement;r.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):t;if(c.read){r.dataset.read="1";if(c.gray)r.dataset.gray="1"}r.style.setProperty("--rl",(c.rl==null?50:c.rl)*.006)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>try{var c=(JSON.parse(localStorage.getItem("kingsstudy1"))||{}).cfg||{},t=c.theme||"auto",r=document.documentElement;r.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):t;if(c.read){r.dataset.read="1";if(c.gray)r.dataset.gray="1"}r.style.setProperty("--rl",Math.min(50,c.rl==null?50:c.rl)*.006)}catch(e){}</script>
 <style>
 /* Hallmark · shape: app screen · genre: editorial · theme: Garden (by request, palette overridden: the user's own brand colour, red #d60000 by default, navy ink, blue and green as supporting hues) · redesign: full
  * nav: side panel in the brand colour on desktop, sticky scrolling tabs on phones · signature: the review pile, the question on a white card with the next cards showing under it · states: hover, focus, active, disabled, on
@@ -18,7 +18,7 @@
 /* Branco ou preto puros sobre a cor do usuário: só os extremos garantem 4,5:1 em qualquer cor (inkOn). */
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --brand:#d60000;--brand-ink:#ffffff;--on-brand-line:color-mix(in srgb,var(--brand-ink) 35%,transparent);--on-brand-soft:color-mix(in srgb,var(--brand-ink) 8%,transparent);--warm:oklch(82% .13 70);
---acc:oklch(from var(--brand) min(l,.52) c h);
+--acc:oklch(from var(--brand) min(l,.5) c h);
 --paper:oklch(97.6% .008 265);--surf:oklch(99.5% .004 265);--paper-2:oklch(94.5% .012 265);--ink:oklch(24% .05 265);--mut:oklch(47% .03 265);--rule:oklch(88% .014 265);--rule-2:oklch(62% .03 265);
 --blue:oklch(46% .16 262);--err:oklch(50% .2 29);--ok:oklch(45% .12 155);
 --t0:oklch(94% .04 25);--f0:oklch(40% .17 29);--t1:oklch(94% .07 85);--f1:oklch(42% .1 70);--t2:oklch(93% .04 260);--f2:oklch(40% .15 260);--t3:oklch(93% .06 155);--f3:oklch(38% .1 155);
@@ -63,7 +63,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--rule-2);background:var(--surf);border-radius:999px;padding:8px 20px;min-height:44px;font-weight:500;transition:background-color .22s var(--ease),border-color .22s var(--ease),color .22s var(--ease)}
 button:hover{border-color:var(--ink);background:var(--paper-2)}
 button:active{background:var(--rule)}
-button:disabled{cursor:not-allowed;background:var(--paper-2);color:var(--mut);border-color:var(--rule)}
+button:is(:disabled,[aria-disabled=true]){cursor:not-allowed;background:var(--paper-2);color:var(--mut);border-color:var(--rule)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;transition:none}
 main:focus{outline:0}
 .hd :focus-visible{outline-color:var(--brand-ink)}
@@ -84,7 +84,7 @@ input[type=checkbox]{min-height:0;accent-color:var(--acc)}
 .card.p2{box-shadow:0 8px 0 -3px var(--surf),0 8px 0 -2px var(--rule-2),0 16px 0 -6px var(--surf),0 16px 0 -5px var(--rule-2)}
 .card:hover{border-color:var(--ink)}
 .fr{font:600 34px/1.25 var(--fd);letter-spacing:-.012em;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance}
-.bk{font:400 20px/1.55 var(--fb);white-space:pre-wrap;overflow-wrap:anywhere}
+.fr.lg{font:400 18px/1.5 var(--fb);text-wrap:wrap}.bk{font:400 20px/1.55 var(--fb);white-space:pre-wrap;overflow-wrap:anywhere}
 /* Só a ação que pediu anima (classe no main): outras renderizações não repetem o movimento. */
 @keyframes rv{from{opacity:.3;transform:translateY(8px)}}@keyframes nx{from{opacity:.3;transform:translateX(16px)}}@keyframes gw{from{transform:scaleX(var(--f))}}
 #ts,.a-tab{animation:rv .22s var(--ease)}.a-flip :is(.bk,.gr){animation:rv .25s var(--ease)}.a-next .card{animation:nx .25s var(--ease)}.a-next .prog i{animation:gw .35s var(--ease)}
@@ -95,7 +95,7 @@ hr{border:0;border-top:1px solid var(--rule);width:100%;margin:24px 0}
 .prog{height:8px;background:var(--rule);border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transform:scaleX(var(--p));transform-origin:0 50%}
 .cnt{display:flex;justify-content:space-between;gap:16px;margin:8px 0 16px}.cnt span:first-child{flex-shrink:0}.cnt span:last-child{min-width:0;overflow-wrap:anywhere;text-align:right}.cnt.c{justify-content:center}
 .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.gr button{display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-radius:12px;border-color:transparent}.gr small{color:inherit}.g0 b::before{content:"× "}
+.gr button{display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-radius:12px;border-color:transparent}.gr small{color:inherit}.g0 b::before{content:"× "/""}
 .g0,.g0:hover{background:var(--t0);color:var(--f0)}.g1,.g1:hover{background:var(--t1);color:var(--f1)}.g2,.g2:hover{background:var(--t2);color:var(--f2)}.g3,.g3:hover{background:var(--t3);color:var(--f3)}
 .gr button:hover{border-color:currentColor}
 .empty{margin-bottom:16px;background:var(--surf);border:1px dashed var(--rule-2);border-radius:16px;padding:64px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
@@ -114,7 +114,7 @@ main>p.mut+.f,main>h2+.f{margin-top:16px}
 .inv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--rule)}.inv div{display:flex;flex-wrap:wrap;gap:8px}
 .li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0}
 .li>div:first-child{min-width:0;flex:1}.li.ck,.dk{align-items:center}.acts{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}.li p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li button{padding:4px 16px;white-space:nowrap}.li .del{color:var(--err)}.li .del::before{content:"× "}
+.li button{padding:4px 16px;white-space:nowrap}.li .del{color:var(--err)}.li .del::before{content:"× "/""}
 .li+button,.pv+button{margin-top:16px}
 .li.ed{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .dk p{white-space:normal!important;overflow-wrap:anywhere}.dk:last-child{border-bottom:0}.dk .pri,.dk button{min-width:128px}.dk .ok{text-align:right}
@@ -132,7 +132,7 @@ main>p.mut+.f,main>h2+.f{margin-top:16px}
 .rl input{width:auto;border:0;background:none;padding:0;accent-color:var(--brand-ink)}.rl input[type=range]{flex:1;min-width:0}
 [data-gray] :is(.side,.hd,nav,main,#ad,#ts){filter:grayscale(1)}[data-gray],[data-gray] body{background:oklch(from var(--paper) l 0 0)}
 @media (max-width:480px){.fr{font-size:26px}.card{padding:32px 20px;min-height:300px}.row{grid-template-columns:minmax(0,1fr)}.chips button{padding:8px 12px;white-space:nowrap}.li:is(.ck,.dk){flex-wrap:wrap}.li:is(.ck,.dk)>div:first-child{flex-basis:100%}.dk .ok{text-align:left}.f{padding:20px}h1{font-size:24px}.top{gap:8px}.tools button{padding:4px 8px;min-width:44px}main .st{grid-template-columns:1fr 1fr;gap:16px}#tm{font-size:60px}.bars{gap:2px}.bars b{font-size:11px;letter-spacing:-.04em}}
-@media (max-width:959px){main{min-height:calc(100dvh - 53px)}#ts{bottom:auto;top:calc(var(--tt,61px) + env(safe-area-inset-top,0px))}.card{scroll-margin-top:69px}}
+@media (max-width:959px){html{scroll-padding-top:61px}#lst{min-height:100dvh}main{min-height:calc(100dvh - 53px)}#ts{bottom:auto;top:calc(var(--tt,61px) + env(safe-area-inset-top,0px))}.card{scroll-margin-top:69px}}
 @media (min-width:761px) and (max-width:959px){.hd{padding-inline:calc((100% - 720px)/2)}nav{padding-inline:calc((100% - 720px)/2 - 12px)}}
 @media (max-height:480px) and (max-width:959px){.hd{padding-block:8px}.top{margin-bottom:8px}.side .st b{font-size:18px;display:inline}.side .st span{display:inline;margin-left:6px}.ring{width:min(320px,50vh)}#tm{font-size:44px}.card{min-height:200px;padding:24px 40px}main{padding-top:12px}.chips{margin-bottom:12px}.ctl{margin:12px 0}}
 @media (min-width:960px) and (max-height:720px){.hd{padding-block:16px 12px!important}.top h1{margin-bottom:12px!important}.side nav button{padding-block:4px}}
@@ -151,12 +151,12 @@ main,#ad{max-width:none;margin:0 0 0 264px;padding-inline:max(40px,calc((100% - 
 </style>
 </head>
 <body>
-<div id="rf" aria-hidden="true"></div><div id="app"></div><aside id="ad" aria-label="Publicidade" hidden></aside>
+<div id="rf" aria-hidden="true"></div><p id="sr" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p><div id="app"></div><aside id="ad" aria-label="Publicidade" hidden></aside>
 <script>
 const K="kingsstudy1";
 let S={cards:[],log:{},focus:{}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-function fixCfg(){S.cfg=Object.assign({rem:false,time:"19:00",focusN:true,theme:"auto",read:false,gray:false,rl:50,color:"#d60000"},S.cfg||{});if(!/^#[0-9a-f]{6}$/i.test(S.cfg.color))S.cfg.color="#d60000";S.cfg.rl=+S.cfg.rl||0}
+function fixCfg(){S.cfg=Object.assign({rem:false,time:"19:00",focusN:true,theme:"auto",read:false,gray:false,rl:50,color:"#d60000"},S.cfg||{});if(!/^#[0-9a-f]{6}$/i.test(S.cfg.color))S.cfg.color="#d60000";S.cfg.rl=Math.min(50,+S.cfg.rl||0)}
 const cfgKey=()=>JSON.stringify({...S.cfg,mt:0});fixCfg();let cfgWas=cfgKey();
 const CFG=window.KS_CONFIG||{};let sb=null,U=null,CL={plan:"",used:0,limit:0};
 try{if(CFG.SUPABASE_URL&&window.supabase)sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY)}catch(e){}
@@ -169,6 +169,8 @@ let tab="rev",deck="",queue=[],flip=false,seen=0,total=0,msg="",anim="",was=0,se
 let F=25,T={mode:"foco",len:25,left:1500,end:0,run:false,done:0};
 let G={items:[],busy:false,err:"",ok:"",sel:{},lim:100,q:"",cd:"",ed:null,deck:"",txt:"",n:10,pdf:null,pst:"",perr:"",pn:8,shop:{decks:[],busy:false,msg:"",ok:false,q:""}};
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),pl=(n,a,b)=>n+" "+(n===1?a:b),brl=x=>"R$ "+Number(x).toFixed(2).replace(".",",");
+// Na revisão: adicionado e com algum cartão ainda (quem apagou todos pode adicionar de novo).
+const inRev=d=>(S.lib||[]).includes(d.slug)&&S.cards.some(c=>c.d===d.title);
 const area=t=>(/^ENEM ([^:]+):/.exec(t)||[])[1]||"Outros",decks=()=>[...new Set(S.cards.map(c=>c.d).filter(Boolean))];
 
 function buildQ(){const d=day(),fresh=!queue.length;if(deck&&!S.cards.some(c=>c.d===deck))deck="";queue=S.cards.filter(c=>c.due<=d&&(!deck||c.d===deck)).sort((a,b)=>a.due-b.due).map(c=>c.id);total=queue.length;seen=0;was=0;flip=false;if(fresh&&total)ses={ok:0,no:0}}
@@ -185,7 +187,7 @@ const mk=(f,b,dk)=>({id:crypto.randomUUID(),d:dk,f,b,ease:2.5,iv:0,rp:0,due:day(
 
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const off=()=>(565.5*(1-T.left/(T.len*60))).toFixed(1);
-function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(a.currentTime+.5)}catch(e){}}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.15;o.onended=()=>a.close();o.start();o.stop(a.currentTime+.5)}catch(e){}}
 function finish(){T.run=false;if(S.cfg.focusN)notify(T.mode==="foco"?"Foco concluído":"Pausa encerrada",T.mode==="foco"?"Hora de uma pausa.":"Vamos voltar ao foco.");
   if(T.mode==="foco"){S.focus[day()]=(S.focus[day()]||0)+T.len;T.done++;T.mode=T.done%4===0?"longa":"pausa";T.len=T.mode==="pausa"?5:15}
   else{T.mode="foco";T.len=F}
@@ -197,13 +199,16 @@ setInterval(()=>{if(!T.run)return;T.left=Math.max(0,Math.round((T.end-Date.now()
 // --tt: no celular, com a página no topo, a barra de abas fica mais abaixo; o aviso vai depois dela para não cobrir os botões.
 function toast(m){let t=$("#ts");if(!t){t=document.createElement("div");t.id="ts";t.setAttribute("role","status");t.addEventListener("click",()=>{t.style.display="none"});document.body.appendChild(t)}t.textContent=m;const n=$("nav");t.style.setProperty("--tt",Math.min(Math.max(53,n?n.getBoundingClientRect().bottom:0),innerHeight-120)+8+"px");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>{t.style.display="none"},9000)}
 function notify(t,b){toast(t+": "+b);try{if("Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}beep()}
-function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number);return d*864e5+new Date().getTimezoneOffset()*6e4+(h*60+m)*6e4}
+// Hora local daquele dia (com o fuso do próprio dia: horário de verão).
+function atDay(d){const[h,m]=S.cfg.time.split(":").map(Number),o=new Date(d*864e5);return new Date(o.getUTCFullYear(),o.getUTCMonth(),o.getUTCDate(),h,m).getTime()}
 const retime=()=>S.cards.forEach(c=>{if(c.iv>0)c.at=atDay(c.due)});
 function fmtAt(t){const o=new Date(t),h=String(o.getHours()).padStart(2,"0")+":"+String(o.getMinutes()).padStart(2,"0"),df=Math.floor((t-new Date().getTimezoneOffset()*6e4)/864e5)-day();return df<=0?"hoje "+h:df===1?"amanhã "+h:String(o.getDate()).padStart(2,"0")+"/"+String(o.getMonth()+1).padStart(2,"0")+" "+h}
-setInterval(()=>{if(tab==="rev"&&!queue.length&&S.cards.some(c=>c.due<=day()&&(!deck||c.d===deck))){buildQ();render()}if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+String(v[0].f).slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
-const emsg=e=>e&&e.msg?e.msg:e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo."+(AIERR?" Detalhe: "+AIERR:"");
+setInterval(()=>{if(tab==="rev"&&!queue.length&&S.cards.some(c=>c.due<=day()&&(!deck||c.d===deck))){buildQ();render()}if(!S.cfg.rem)return;const now=Date.now(),d=day(),v=S.cards.filter(c=>{const a=c.at||atDay(c.due);return a<=now&&(c.nt||0)<a&&c.due<=d});if(!v.length)return;v.forEach(c=>{c.at=c.at||atDay(c.due);c.nt=c.at});save();document.title="("+stats().due+") Kings Study";notify("Hora de revisar",v.length===1?"Chegou a vez deste cartão: "+String(v[0].f).slice(0,70):v.length+" cartões chegaram na hora de revisão.")},30000);
+const emsg=e=>e&&e.msg?e.msg:e&&e.code==="not_granted"?"Chave ausente ou inválida. Confira a configuração em Sua IA."+(AIERR?" Detalhe: "+AIERR:""):e&&e.code==="rate_limited"?"Muitas solicitações. Aguarde um pouco e tente de novo."+(AIERR?" Detalhe: "+AIERR:""):(AI.prov==="cloud"?"Não foi possível gerar os cartões agora. Confira a internet e tente de novo.":"Não foi possível gerar os cartões. Confira provedor, modelo e chave em Sua IA e tente de novo.")+(AIERR?" Detalhe: "+AIERR:"");
+// JSON da IA: o texto inteiro; senão o trecho de [{ a }] (lista de cartões); senão de { a }.
+function pj(s){s=String(s).replace(/```(json)?/gi,"").trim();for(const[a,b]of[["",""],["[{","}]"],["{","}"]]){const i=a?s.indexOf(a):0,j=b?s.lastIndexOf(b)+b.length:s.length;if(i>=0&&j>i)try{return JSON.parse(s.slice(i,j))}catch(e){}}throw new Error("JSON inválido")}
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
+async function loadPdf(f){if(!f||G.busy)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G.pst="Lendo o PDF…";render();
   try{if(!window.pdfjsLib){await loadScript("vendor/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"}
     const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";
     for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();t+=tc.items.map(x=>x.str).join(" ")+"\n\n"}
@@ -215,12 +220,12 @@ async function loadPdf(f){if(!f)return;G.pdf=null;G.perr="";G.items=[];G.ok="";G
 // Listas com busca: a digitação atualiza só a lista (#lst), sem redesenhar a tela nem perder o cursor.
 const lists={
 cards(){const d=day(),q=norm(G.q).trim(),C=S.cards.filter(c=>(!G.cd||c.d===G.cd)&&(!q||norm(c.f+" "+c.b+" "+(c.d||"")).includes(q))).reverse(),e=G.ed;
-  if(!S.cards.length)return `<p class="mut">Nenhum cartão ainda. Crie o primeiro acima ou adicione um baralho da Loja.</p>`;
+  if(!S.cards.length)return `<p class="mut">Nenhum cartão ainda. Crie o primeiro acima ou, no plano Completo, adicione um baralho da Loja.</p>`;
   if(!C.length)return `<p class="mut">Nenhum cartão encontrado.</p>`;
-  return (q||G.cd?`<p class="mut">${pl(C.length,"cartão encontrado","cartões encontrados")}</p>`:"")+C.filter((c,i)=>i<G.lim||e&&e.id===c.id).map(c=>e&&e.id===c.id?`<div class="li ed"><input id="ed" aria-label="Baralho" placeholder="Baralho" list="dl" value="${esc(e.d)}"><textarea id="ef" aria-label="Frente">${esc(e.f)}</textarea><textarea id="eb" aria-label="Verso">${esc(e.b)}</textarea><p class="err"${e.err?` role="alert"`:""}>${esc(e.err||"")}</p><div class="acts"><button class="pri" data-a="edsave">Salvar</button><button data-a="edit">Cancelar</button></div></div>`
+  return (q||G.cd?`<p class="mut">${pl(C.length,"cartão encontrado","cartões encontrados")}</p>`:"")+C.filter((c,i)=>i<G.lim||e&&e.id===c.id).map(c=>e&&e.id===c.id?`<div class="li ed"><input id="ed" aria-label="Baralho" placeholder="Baralho" list="dl" value="${esc(e.d)}"><textarea id="ef" aria-label="Frente" placeholder="Frente">${esc(e.f)}</textarea><textarea id="eb" aria-label="Verso" placeholder="Verso">${esc(e.b)}</textarea><p class="err"${e.err?` role="alert"`:""}>${esc(e.err||"")}</p><div class="acts"><button class="pri" data-a="edsave">Salvar</button><button data-a="edit">Cancelar</button></div></div>`
   :`<div class="li ck"><div><p><b>${esc(c.f)}</b></p><p class="mut">${esc(c.d||"Sem baralho")} · ${c.due<=d?"para revisar hoje":c.due-d===1?"volta amanhã":"volta em "+(c.due-d)+" dias"}${c.iv?" · intervalo "+lbl(c.iv):" · novo"}</p></div><div class="acts"><button data-a="edit" data-v="${esc(c.id)}">Editar</button><button class="del" data-a="del" data-v="${esc(c.id)}">Excluir</button></div></div>`).join("")+(C.length>G.lim?`<button data-a="more">Mostrar mais</button>`:"")},
-loja(){const L=S.lib||[],q=norm(G.shop.q).trim(),D=G.shop.decks.filter(d=>norm(d.title+" "+(d.description||"")).includes(q)),as=[...new Set(D.map(d=>area(d.title)))];
-  return as.map(a=>{const ds=D.filter(d=>area(d.title)===a);return `<h2>${esc(a)}</h2><p class="mut">${pl(ds.length,"baralho","baralhos")}</p><div class="f">${ds.map(d=>`<div class="li dk"><div><p><b>${esc(d.title.replace(/^ENEM [^:]+: */,""))}</b></p><p class="mut">${esc(d.description||"")} ${pl(+d.total||0,"cartão","cartões")}.</p></div>${L.includes(d.slug)?`<p class="ok">Já na sua revisão</p>`:d.owned?`<button class="pri" data-a="getdeck" data-v="${esc(d.slug)}" aria-label="Adicionar ${esc(d.title)} à minha revisão">Adicionar</button>`:`<p class="mut">No plano Completo</p>`}</div>`).join("")}</div>`}).join("")||`<p class="mut">${G.shop.busy?"Carregando…":G.shop.decks.length?"Nenhum baralho encontrado.":"Nenhum baralho disponível ainda."}</p>`}
+loja(){const q=norm(G.shop.q).trim().split(/\s+/),D=G.shop.decks.filter(d=>{const t=norm(d.title+" "+(d.description||""));return q.every(w=>t.includes(w))}),as=[...new Set(D.map(d=>area(d.title)))];
+  return as.map(a=>{const ds=D.filter(d=>area(d.title)===a);return `<h2>${esc(a)}</h2><p class="mut">${pl(ds.length,"baralho","baralhos")}</p><div class="f">${ds.map(d=>`<div class="li dk"><div><p><b>${esc(d.title.replace(/^ENEM [^:]+: */,""))}</b></p><p class="mut">${esc(d.description||"")} ${pl(+d.total||0,"cartão","cartões")}.</p></div>${inRev(d)?`<p class="ok">Já na sua revisão</p>`:d.owned?`<button class="pri" data-a="getdeck" data-v="${esc(d.slug)}" aria-label="Adicionar ${esc(d.title)} à minha revisão">Adicionar</button>`:`<p class="mut">No plano Completo</p>`}</div>`).join("")}</div>`}).join("")||`<p class="mut">${G.shop.busy?"Carregando…":G.shop.decks.length?"Nenhum baralho encontrado.":"Nenhum baralho disponível ainda."}</p>`}
 };
 const views={
 rev(){const d=day(),ds=decks(),due=new Map();S.cards.forEach(c=>{if(c.due<=d)due.set(c.d,(due.get(c.d)||0)+1)});
@@ -230,25 +235,25 @@ rev(){const d=day(),ds=decks(),due=new Map();S.cards.forEach(c=>{if(c.due<=d)due
     return sel+`<div class="empty"><h2>Revisão concluída</h2>${t?`<p>${pl(t,"resposta","respostas")} nesta sessão: ${pl(ses.ok,"acerto","acertos")} e ${pl(ses.no,"erro","erros")} (${Math.round(ses.ok/t*100)}% de acerto).</p>`:""}<p class="mut">${nx?`${pl(n,"cartão volta","cartões voltam")} ${nx-d===1?"amanhã":`em ${nx-d} dias`}.`:"Nenhum cartão agendado."}</p><button class="pri" data-a="tab" data-v="foco">Iniciar sessão de foco</button></div>`}
   const c=S.cards.find(x=>x.id===queue[0]);
   return sel+`<div class="prog"><i style="--p:${Math.min(1,seen/total)};--f:${Math.min(1,was)}"></i></div><p class="cnt"><span>${seen} de ${total}</span><span>${esc(c.d||"Sem baralho")}</span></p>
-  <div class="card p${Math.min(2,queue.length-1)}" tabindex="0" role="button" data-a="flip"><div class="fr">${esc(c.f)}</div>${flip?`<hr><div class="bk">${esc(c.b)}</div>`:`<p class="hint">Toque ou aperte Espaço para ver a resposta</p>`}</div>
+  <div class="card p${Math.min(2,queue.length-1)}" tabindex="0" role="button" data-a="flip"><div class="fr${c.f.length>200?" lg":""}">${esc(c.f)}</div>${flip?`<hr><div class="bk">${esc(c.b)}</div>`:`<p class="hint">Toque ou aperte Espaço para ver a resposta</p>`}</div>
   ${flip?`<div class="gr">${[0,1,2,3].map(q=>`<button class="g${q}" data-a="grade" data-v="${q}"><b>${["Errei","Difícil","Bom","Fácil"][q]}</b><small>${lbl(sched(c,q).iv)}</small></button>`).join("")}</div><p class="cnt c">Atalhos: 1 a 4</p>`:""}`},
 foco(){const m={foco:"Foco",pausa:"Pausa curta",longa:"Pausa longa"}[T.mode];
-  return `<div class="tw"><div class="chips">${[15,25,50].map(n=>`<button class="${F===n?"on":""}" data-a="len" data-v="${n}">${n} min</button>`).join("")}</div>
+  return `<div class="tw"><div class="chips">${[15,25,50].map(n=>`<button class="${F===n?"on":""}" aria-pressed="${F===n}" data-a="len" data-v="${n}" ${T.run?"disabled":""}>${n} min</button>`).join("")}</div>
   <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="90"/><circle id="rg" class="fg" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="${off()}"/></svg><div class="ti"><div id="tm">${fmt(T.left)}</div><span>${m}</span></div></div>
   <div class="ctl"><button class="pri" data-a="toggle">${T.run?"Pausar":"Iniciar"}</button><button data-a="reset">Reiniciar</button><button data-a="skip">Pular</button></div>
-  <p class="mut">${T.done} ciclos nesta sessão · ${S.focus[day()]||0} min de foco hoje. A cada 4 ciclos, pausa longa.</p></div>`},
+  <p class="mut">${pl(T.done,"ciclo","ciclos")} nesta sessão · ${S.focus[day()]||0} min de foco hoje. A cada 4 ciclos, pausa longa.</p></div>`},
 cards(){const ds=decks();if(!ds.includes(G.cd))G.cd="";
-  return `<div class="f"><h2>Novo cartão</h2><input id="nd" list="dl" placeholder="Baralho (ex.: Contabilidade)"><datalist id="dl">${ds.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
-  <div class="row"><textarea id="nf" placeholder="Frente (pergunta)"></textarea><textarea id="nb" placeholder="Verso (resposta)"></textarea></div><button class="pri" data-a="add">Adicionar cartão</button><p class="mut" style="margin:0">${msg}</p></div>
-  <div class="f"><h2>Colar vários</h2><textarea id="bk" placeholder="Uma linha por cartão: pergunta | resposta"></textarea><button data-a="bulk">Importar linhas no baralho acima</button></div>
-  <div class="f"><h2>Backup</h2><textarea id="bj" placeholder="Exporte para copiar seus dados, ou cole um backup aqui e importe."></textarea><div class="row"><button data-a="exp">Exportar</button><button data-a="imp">Importar backup</button></div></div>
+  return `<div class="f"><h2>Novo cartão</h2><input id="nd" list="dl" aria-label="Baralho" placeholder="Baralho (ex.: Contabilidade)"><datalist id="dl">${ds.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  <div class="row"><textarea id="nf" aria-label="Frente" placeholder="Frente (pergunta)"></textarea><textarea id="nb" aria-label="Verso" placeholder="Verso (resposta)"></textarea></div><button class="pri" data-a="add">Adicionar cartão</button><p class="mut" style="margin:0" aria-live="polite">${msg}</p></div>
+  <div class="f"><h2>Colar vários</h2><textarea id="bk" aria-label="Colar vários" placeholder="Uma linha por cartão: pergunta | resposta"></textarea><button data-a="bulk">Importar linhas no baralho acima</button></div>
+  <div class="f"><h2>Backup</h2><textarea id="bj" aria-label="Backup" placeholder="Exporte para copiar seus dados, ou cole um backup aqui e importe."></textarea><div class="row"><button data-a="exp">Exportar</button><button data-a="imp">Importar backup</button></div></div>
   <h2>Seus cartões (${S.cards.length})</h2>${S.cards.length?`<div class="row flt"><input id="cq" type="search" placeholder="Buscar nos cartões" aria-label="Buscar nos cartões" value="${esc(G.q)}"><select data-a="cdeck" aria-label="Filtrar por baralho"><option value="">Todos os baralhos</option>${ds.map(x=>`<option value="${esc(x)}" ${x===G.cd?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`:""}<div id="lst">${lists.cards()}</div>`},
 ia(){const k=G.items.length,n=Object.values(G.sel).filter(Boolean).length;
   return `${aiBlock()}
-  <div class="f"><h2>Criar a partir de um PDF</h2><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${G.pdf.pages} páginas · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?"disabled":""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err">${esc(G.perr)}</p></div>
-  <div class="f"><h2>Gerar cartões com IA</h2><input id="gd" placeholder="Baralho (opcional)" value="${esc(G.deck)}"><textarea id="gt" style="min-height:150px" placeholder="Cole suas anotações, um capítulo ou escreva só um tema (ex.: renda fixa, CDB e LCI).">${esc(G.txt)}</textarea>
+  <div class="f"><h2>Criar a partir de um PDF</h2><input type="file" id="pf" accept="application/pdf" aria-label="Arquivo PDF">${G.pdf?`<p class="mut" style="margin:0">${esc(G.pdf.name)} · ${pl(G.pdf.pages,"página","páginas")} · ${G.pdf.chunks.length} ${G.pdf.chunks.length===1?"trecho":"trechos"}${G.pdf.cut?" (usando o início do documento)":""}</p><select id="pn" aria-label="Cartões por trecho" style="margin:0">${[5,8,12].map(x=>`<option value="${x}" ${G.pn===x?"selected":""}>${x} cartões por trecho</option>`).join("")}</select><button class="pri" data-a="genpdf" ${G.busy?'aria-disabled="true"':""}>${G.busy?"Gerando…":"Identificar conteúdo e gerar cartões"}</button><p class="mut" style="margin:0">O baralho é o campo abaixo. Se ficar vazio, a IA usa o tema que identificar no PDF.</p>`:""}<p class="mut" style="margin:0" aria-live="polite">${esc(G.pst)}</p><p class="err" aria-live="polite">${esc(G.perr)}</p></div>
+  <div class="f"><h2>Gerar cartões com IA</h2><input id="gd" aria-label="Baralho" placeholder="Baralho (opcional)" value="${esc(G.deck)}"><textarea id="gt" style="min-height:150px" placeholder="Cole suas anotações, um capítulo ou escreva só um tema (ex.: renda fixa, CDB e LCI).">${esc(G.txt)}</textarea>
   <select id="gn" aria-label="Quantidade" style="margin:0">${[5,10,15,20].map(x=>`<option value="${x}" ${G.n===x?"selected":""}>${x} cartões</option>`).join("")}</select>
-  <button class="pri" data-a="gen" ${G.busy?"disabled":""}>${G.busy?"Gerando cartões…":"Gerar cartões"}</button><p class="err" aria-live="polite">${esc(G.err)}</p><p class="ok">${esc(G.ok)}</p></div>
+  <button class="pri" data-a="gen" ${G.busy?'aria-disabled="true"':""}>${G.busy?"Gerando cartões…":"Gerar cartões"}</button><p class="err" aria-live="polite">${esc(G.err)}</p><p class="ok" aria-live="polite">${esc(G.ok)}</p></div>
   ${k?`<h2>Revise antes de salvar</h2><p class="mut">Desmarque o que não quiser. Os cartões entram na revisão de hoje.</p>${G.items.map((x,i)=>`<label class="pv"><input type="checkbox" data-a="pick" data-v="${i}" ${G.sel[i]?"checked":""}><div><p><b>${esc(x.f)}</b></p><p class="b">${esc(x.b)}</p></div></label>`).join("")}<button class="pri" data-a="addsel" ${n?"":"disabled"}>Adicionar ${n} ${n===1?"cartão":"cartões"}</button>`:""}`},
 lem(){const c=S.cfg,p=("Notification"in window)?Notification.permission:"unsupported";const nw=Date.now(),up=S.cards.map(x=>({x,at:x.at||atDay(x.due)})).filter(y=>y.at>nw).sort((a,b)=>a.at-b.at).slice(0,6);
   const pt={granted:"Ativadas",denied:"Bloqueadas pelo navegador",default:"Ainda não autorizadas",unsupported:"Não suportadas neste navegador"}[p];
@@ -261,12 +266,12 @@ lem(){const c=S.cfg,p=("Notification"in window)?Notification.permission:"unsuppo
 loja(){if(!sb)return `<div class="empty"><h2>Loja indisponível</h2><p class="mut">A loja de baralhos precisa da conta configurada.</p></div>`;
   if(!U)return `<div class="empty"><h2>Entre para ver os baralhos</h2><button class="pri" data-a="tab" data-v="conta">Entrar</button></div>`;
   const D=G.shop.decks,own=D.filter(d=>d.owned).length,off=CL.plan&&!CL.pay&&own<D.length;
-  return `<h2>Baralhos prontos</h2><p class="mut">Conteúdo autoral para estudo. Todos os baralhos fazem parte do plano Completo: toque em Adicionar para o baralho entrar na sua revisão.${D.length?` ${pl(D.length,"baralho","baralhos")}, ${own?pl(own,"liberado","liberados"):"nenhum liberado ainda"}.`:""}${off?" As compras não estão disponíveis agora.":""}</p>${CL.pay&&CL.plan!=="pro"?`<button class="pri" data-a="tab" data-v="conta">Ver o plano Completo</button>`:""}<p class="${G.shop.ok?"ok":"err"}" aria-live="polite">${esc(G.shop.msg||"")}</p>${D.length?`<input id="lq" type="search" placeholder="Buscar baralho" aria-label="Buscar baralho" value="${esc(G.shop.q)}">`:""}<div id="lst">${lists.loja()}</div>`},
+  return `<h2>Baralhos prontos</h2><p class="mut">Conteúdo autoral para estudo. Todos os baralhos fazem parte do plano Completo.${own?" Toque em Adicionar para o baralho entrar na sua revisão.":""}${D.length?` ${pl(D.length,"baralho","baralhos")}, ${own?pl(own,"liberado","liberados"):"nenhum liberado ainda"}.`:""}${off?" As compras não estão disponíveis agora.":""}</p>${CL.pay&&CL.plan!=="pro"?`<button class="pri" data-a="tab" data-v="conta">Ver o plano Completo</button>`:""}<p class="${G.shop.ok?"ok":"err"}" aria-live="polite">${esc(G.shop.msg||"")}</p>${D.length?`<input id="lq" type="search" placeholder="Buscar baralho" aria-label="Buscar baralho" value="${esc(G.shop.q)}">`:""}<div id="lst">${lists.loja()}</div>`},
 conta(){const lg=`<p class="mut" style="margin:0"><a href="legal.html#termos" target="_blank">Termos de uso</a> · <a href="legal.html#privacidade" target="_blank">Política de privacidade</a></p>`;
   if(!sb)return `<div class="empty"><h2>Modo local</h2><p class="mut">Login e sincronização ainda não foram configurados neste app. Seus dados ficam só neste aparelho.</p></div><div class="f">${lg}</div>`;
   if(G.rec)return `<div class="f"><h2>Criar nova senha</h2><input id="np" type="password" placeholder="Nova senha (mín. 8)" aria-label="Nova senha" autocomplete="new-password"><button class="pri" data-a="newpw">Salvar nova senha</button><p class="${G.cerr?"err":"ok"}" aria-live="polite">${esc(G.cmsg||"")}</p></div>`;
   if(!U)return `<h2>Salve tudo com uma conta</h2><p class="mut">É opcional: o app funciona sem login, mas os dados ficam só neste aparelho. Com conta, seus cartões, histórico de revisões, minutos de foco e preferências ficam salvos e aparecem em qualquer aparelho. O que você já fez aqui vai junto. As chaves de IA não saem deste aparelho.</p><div class="f"><h2>Entrar ou criar conta</h2><input id="ce" type="email" placeholder="E-mail" aria-label="E-mail" value="${esc(G.em||"")}" autocomplete="email"><input id="cp" type="password" aria-label="Senha" placeholder="Senha (mín. 8 caracteres)" autocomplete="current-password"><label class="pv"><input type="checkbox" id="ac"><div><p class="b">Li e aceito os termos de uso e a política de privacidade (obrigatório para criar conta).</p></div></label>${lg}<div class="row"><button class="pri" data-a="login">Entrar</button><button data-a="signup">Criar conta</button></div><button data-a="forgot">Esqueci a senha</button><p class="${G.cerr?"err":"ok"}" aria-live="polite">${esc(G.cmsg||"")}</p></div><p class="mut">Os planos pagos incluem a IA, sem precisar de chave.</p>`;
-  return `<div class="f"><h2>Sua conta</h2><p style="margin:0">${esc(U.email||"")}</p><p class="mut" id="sv" aria-live="polite">${esc(G.sv||"Salvando na nuvem…")}</p><p class="mut" style="margin:0">Plano ${PLAN[CL.plan]||"grátis"} · ${noAI()?"IA não incluída":`IA: ${CL.used} de ${CL.limit||"–"} gerações neste mês`}${CL.bonus?` · ${CL.bonus} créditos avulsos de IA`:""}</p><div class="row"><button data-a="syncnow">Sincronizar agora</button><button data-a="logout">Sair</button></div><p class="${G.cerr?"err":"ok"}" aria-live="polite">${esc(G.cmsg||"")}</p></div>${proBox()}<div class="f"><h2>Seus dados</h2><p class="mut" style="margin:0">Você pode apagar sua conta e todos os dados guardados na nuvem. Os cartões deste aparelho continuam nele.</p><button data-a="delacct" style="color:var(--bad)">Excluir conta e dados da nuvem</button><p class="err" aria-live="polite">${esc(G.dmsg||"")}</p>${lg}</div>`},
+  return `<div class="f"><h2>Sua conta</h2><p style="margin:0">${esc(U.email||"")}</p><p class="mut" id="sv" aria-live="polite">${esc(G.sv||"Salvando na nuvem…")}</p><p class="mut" style="margin:0">${CL.plan?`Plano ${PLAN[CL.plan]||"grátis"} · ${noAI()?"IA não incluída":`IA: ${CL.used} de ${CL.limit||"–"} gerações neste mês`}${CL.bonus?` · ${pl(CL.bonus,"crédito avulso","créditos avulsos")} de IA`:""}`:CL.off?"Não foi possível ler seu plano agora. Toque em Sincronizar agora.":"Lendo seu plano…"}</p><div class="row"><button data-a="syncnow">Sincronizar agora</button><button data-a="logout">Sair</button></div><p class="${G.cerr?"err":"ok"}" aria-live="polite">${esc(G.cmsg||"")}</p></div>${proBox()}<div class="f"><h2>Seus dados</h2><p class="mut" style="margin:0">Você pode apagar sua conta e todos os dados guardados na nuvem. Os cartões deste aparelho continuam nele.</p><button data-a="delacct" style="color:var(--bad)">Excluir conta e dados da nuvem</button><p class="err" aria-live="polite">${esc(G.dmsg||"")}</p>${lg}</div>`},
 prog(){const d=day(),days=[...Array(14)].map((_,i)=>d-13+i),dm=x=>{const o=new Date(x*864e5);return o.getUTCDate()+"/"+(o.getUTCMonth()+1)};
   if(!S.cards.length&&!Object.keys(S.log).length&&!Object.keys(S.focus).length)return `<div class="empty"><h2>Ainda sem dados</h2><p class="mut">Revise cartões ou faça uma sessão de foco. Os números aparecem aqui.</p><button class="pri" data-a="tab" data-v="cards">Criar cartões</button></div>`;
   const R=days.map(x=>(S.log[x]||{}).r||0),Fm=days.map(x=>S.focus[x]||0),sum=a=>a.reduce((x,y)=>x+y,0);
@@ -293,25 +298,27 @@ function ad(){const a=$("#ad"),on=!!(CFG.ADSENSE_CLIENT&&CFG.ADSENSE_SLOT&&ready
   a.innerHTML=`<p class="mut">Publicidade</p><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(CFG.ADSENSE_CLIENT)}" data-ad-slot="${esc(CFG.ADSENSE_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
   const q=window.adsbygoogle=window.adsbygoogle||[];q.requestNonPersonalizedAds=1;q.push({});
   loadScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(CFG.ADSENSE_CLIENT)).catch(()=>{CFG.ADSENSE_CLIENT="";a.hidden=true})}
-const KEEP=["nd","nf","nb","bk","bj","ce","cp","ac","np"];let shown="";
+const KEEP=["nd","nf","nb","bk","bj","ce","cp","ac","np","am","af","au","ak","gn","pn"];let shown="";
 // Redesenhar a lista apaga o botão focado: sem isto, quem usa o teclado volta ao começo da página.
 const back=(a,id)=>{const b=$(`[data-a="${a}"][data-v="${CSS.escape(id)}"]`);if(b)b.focus();else $("main").focus({preventScroll:true})};
 const fill=()=>{const e=$("#lst");if(e&&lists[tab])e.innerHTML=lists[tab]()};
 const TT=document.title; // o título da página é o que o Google lê
 function render(){const old=shown===tab?KEEP.map(i=>[i,$("#"+i)]).filter(x=>x[1]).map(([i,e])=>[i,e.value,e.checked]):[],ae=document.activeElement,inMain=ae&&ae.closest&&ae.closest("main"),act=ae&&ae.id,at=ae&&ae.dataset&&ae.dataset.a,av=at&&ae.dataset.v,s0=ae&&ae.selectionStart,s1=ae&&ae.selectionEnd,same=shown===tab,nl=($("nav")||{}).scrollLeft||0,sy=($(".side")||{}).scrollTop||0;shown=tab;applyPrefs();const{due,st}=stats();document.title=due?"("+due+") Kings Study":TT;
-  $("#app").innerHTML=`<div class="side"><header class="hd"><div class="top"><h1>Kings Study</h1><div class="tools"><button data-a="look" aria-expanded="${!!G.look}" aria-pressed="${!!G.look}">Cor</button><button data-a="theme" aria-pressed="${document.documentElement.dataset.theme==="dark"}">Escuro</button><button data-a="cfg" data-v="read" aria-pressed="${!!S.cfg.read}">Leitura</button></div></div>${G.look?`<fieldset class="pal"><legend>Cor do app</legend>${COLORS.map(([n,c])=>`<button data-a="color" data-v="${c}" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${S.cfg.color===c}"></button>`).join("")}<label><input type="color" id="cor" value="${esc(S.cfg.color)}">Outra cor</label></fieldset>`:""}${S.cfg.read?`<div class="rl"><label>Intensidade<input type="range" id="rl" min="0" max="100" value="${S.cfg.rl}" aria-label="Intensidade do filtro de leitura"></label><label><input type="checkbox" data-a="cfg" data-v="gray" ${S.cfg.gray?"checked":""}>Tons de cinza</label></div>`:""}<div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div></header><nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"],["loja","Loja"],["conta",U?"Conta":"Entrar"]].map(([k,n])=>`<button class="${tab===k?"on":""}" ${tab===k?`aria-current="page"`:""} data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav></div><main class="${anim}" tabindex="-1">${views[tab]()}${sb&&ready&&!U&&S.cards.length&&!S.cfg.noinv&&(tab==="rev"||tab==="cards"||tab==="prog")?`<div class="inv"><p>Seus dados estão só neste aparelho.</p><div><button data-a="tab" data-v="conta">Entrar e salvar tudo</button><button data-a="noinv">Agora não</button></div></div>`:""}</main>`;old.forEach(([i,v,c])=>{const e=$("#"+i);if(e){e.value=v;e.checked=c}});anim="";
+  $("#app").innerHTML=`<div class="side"><header class="hd"><div class="top"><h1>Kings Study</h1><div class="tools"><button data-a="look" aria-expanded="${!!G.look}" aria-pressed="${!!G.look}">Cor</button><button data-a="theme" aria-pressed="${document.documentElement.dataset.theme==="dark"}">Escuro</button><button data-a="cfg" data-v="read" aria-pressed="${!!S.cfg.read}">Leitura</button></div></div>${G.look?`<fieldset class="pal"><legend>Cor do app</legend>${COLORS.map(([n,c])=>`<button data-a="color" data-v="${c}" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${S.cfg.color===c}"></button>`).join("")}<label><input type="color" id="cor" value="${esc(S.cfg.color)}">Outra cor</label></fieldset>`:""}${S.cfg.read?`<div class="rl"><label>Intensidade<input type="range" id="rl" min="0" max="50" value="${S.cfg.rl}" aria-label="Intensidade do filtro de leitura"></label><label><input type="checkbox" data-a="cfg" data-v="gray" ${S.cfg.gray?"checked":""}>Tons de cinza</label></div>`:""}<div class="st"><div><b>${due}</b><span>para hoje</span></div><div><b>${S.cards.length}</b><span>cartões</span></div><div><b>${st}</b><span>dias seguidos</span></div><div><b>${S.focus[day()]||0}</b><span>min de foco hoje</span></div></div></header><nav>${[["rev","Revisar"],["foco","Foco"],["cards","Cartões"],["ia","Gerar com IA"],["lem","Lembretes"],["prog","Progresso"],["loja","Loja"],["conta",U?"Conta":"Entrar"]].map(([k,n])=>`<button class="${tab===k?"on":""}" ${tab===k?`aria-current="page"`:""} data-a="tab" data-v="${k}">${n}</button>`).join("")}</nav></div><main class="${anim}" tabindex="-1">${views[tab]()}${sb&&ready&&!U&&S.cards.length&&!S.cfg.noinv&&(tab==="rev"||tab==="cards"||tab==="prog")?`<div class="inv"><p>Seus dados estão só neste aparelho.</p><div><button data-a="tab" data-v="conta">Entrar e salvar tudo</button><button data-a="noinv">Agora não</button></div></div>`:""}</main>`;old.forEach(([i,v,c])=>{const e=$("#"+i);if(e){e.value=v;e.checked=c}});anim="";
   const fe=act?$("#"+CSS.escape(act)):at?$(`[data-a="${at}"]`+(av==null?":not([data-v])":`[data-v="${CSS.escape(av)}"]`))||(tab==="rev"?$(".card"):null):null;
   if(fe){fe.focus({preventScroll:true});if(s0!=null&&fe.setSelectionRange)try{fe.setSelectionRange(s0,s1)}catch(e){}}else if(inMain)$("main").focus({preventScroll:true});
-  $("nav").scrollLeft=same?nl:$("nav .on").offsetLeft-40;$(".side").scrollTop=sy;ad()}
+  $("nav").scrollLeft=same?nl:$("nav .on").offsetLeft-40;$(".side").scrollTop=sy;ad();
+  // #app é recriado a cada render: o leitor de tela não anuncia região viva que já nasce com texto. #sr fica fixo.
+  const sm=[...document.querySelectorAll("#app [aria-live]")].map(e=>e.textContent).join(" ").trim();if(sm&&sm!==render.m)$("#sr").textContent=sm;render.m=sm}
 
 const A={
-tab(v){const mv=v!==tab;tab=v;if(mv){anim="a-tab";G.ed=null}if(v==="rev")buildQ();if(v==="loja"&&sb&&U)loadShop();else render();if(mv)scrollTo(0,innerWidth<960?Math.min(scrollY,$(".hd").offsetHeight):0)},
+tab(v){const mv=v!==tab;tab=v;if(mv){anim="a-tab";G.ed=null;if(v==="conta")fresh()}if(v==="rev")keepQ();if(v==="loja"&&sb&&U&&!G.shop.decks.length)loadShop();else render();if(mv)scrollTo(0,innerWidth<960?Math.min(scrollY,$(".hd").offsetHeight):0)},
 pick(v){G.sel[v]=!G.sel[v];render()},
 cfg(v){S.cfg[v]=!S.cfg[v];save();render()},
 async perm(){try{if("Notification"in window)await Notification.requestPermission()}catch(e){}render()},
 test(){notify("Kings Study","Notificação de teste: tudo certo.")},
-saveai(){AI.model=$("#am").value.trim();AI.fb=$("#af").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
-delkey(){delete AI.keys[AI.prov];saveAI();G.aimsg="Chave apagada.";render()},
+saveai(){shown="";AI.model=$("#am").value.trim();AI.fb=$("#af").value.trim();const k=$("#ak").value.trim();if(k)AI.keys[AI.prov]=k;if($("#au"))AI.url=$("#au").value.trim();saveAI();G.aimsg="Configuração salva.";render()},
+delkey(){shown="";delete AI.keys[AI.prov];saveAI();G.aimsg="Chave apagada.";render()},
 noinv(){S.cfg.noinv=true;save();render()},
 async forgot(){const e=$("#ce").value.trim();G.em=e;G.cerr=!e;G.cmsg="Escreva seu e-mail para receber o link.";if(e){const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});G.cerr=!!error;G.cmsg=error?cerr(error):"Se houver conta com este e-mail, o link para criar uma nova senha chega em instantes."}render()},
 async newpw(){const w=$("#np").value;if(w.length<8){G.cerr=true;G.cmsg="Use uma senha com pelo menos 8 caracteres.";render();return}const{error}=await sb.auth.updateUser({password:w});G.cerr=!!error;G.cmsg=error?cerr(error):"Senha alterada.";if(!error)G.rec=false;render()},
@@ -319,31 +326,34 @@ async login(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;G.cmsg="";G.ce
 async signup(){const e=G.em=$("#ce").value.trim(),w=$("#cp").value;if(!$("#ac").checked){G.cmsg="Aceite os termos e a política para criar a conta.";G.cerr=true;render();return}if(w.length<8){G.cmsg="Use uma senha com pelo menos 8 caracteres.";G.cerr=true;render();return}
   S.cons=Date.now();save();const{data,error}=await sb.auth.signUp({email:e,password:w,options:{emailRedirectTo:location.origin+location.pathname}});const dup=!error&&data.user&&data.user.identities&&!data.user.identities.length;G.cerr=!!(error||dup);G.cmsg=error?cerr(error):dup?"Este e-mail já tem conta. Use Entrar ou Esqueci a senha.":(data.session?"":"Conta criada. Confirme seu e-mail e depois entre.");render()},
 portal(){return A.buy("portal")},
-async buy(v){G.shop.msg=G.cmsg="Abrindo o pagamento…";G.shop.ok=true;G.cerr=false;render();if(tab==="loja")toast("Abrindo o pagamento…");
+async buy(v){if(G.cmsg==="Abrindo o pagamento…")return;G.cmsg="Abrindo o pagamento…";G.cerr=false;render();
   try{const{data}=await sb.auth.getSession();
     const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/checkout",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+data.session.access_token,apikey:CFG.SUPABASE_KEY},body:JSON.stringify({product:v,provider:"stripe"})});
     const j=await r.json();if(!r.ok||!j.url)throw r.status===409||r.status===404?j:0;if(v!=="portal")try{sessionStorage.setItem("ks_buy",v)}catch(e){}location.href=j.url}
-  catch(e){G.shop.msg=G.cmsg=e&&e.error||"Não foi possível abrir o pagamento agora. Tente de novo.";G.cerr=true;G.shop.ok=false;render();if(tab==="loja")toast(G.shop.msg)}},
-async getdeck(v){if(G.gd||(S.lib||[]).includes(v))return;G.gd=true;G.shop.msg="";G.shop.ok=false;try{const r=await cloud({action:"get",slug:v},"deck");let n=0;(r.cards||[]).forEach(c=>{if(c&&c.f&&c.b){S.cards.push(mk(String(c.f),String(c.b),r.title));n++}});if(!n)throw 0;(S.lib=S.lib||[]).push(v);save();buildQ();G.shop.ok=true;G.shop.msg=pl(n,"cartão adicionado","cartões adicionados")+" à sua revisão."}catch(e){G.shop.msg="Não foi possível adicionar agora."}G.gd=false;render();toast(G.shop.msg)},
+  catch(e){G.cmsg=e&&e.error||"Não foi possível abrir o pagamento agora. Tente de novo.";G.cerr=true;render()}},
+// Id fixo por baralho (slug-n): o mesmo baralho adicionado em dois aparelhos se junta no merge em vez de duplicar.
+async getdeck(v){const d=G.shop.decks.find(x=>x.slug===v),id=U&&U.id;if(G.gd||d&&inRev(d))return;G.gd=true;G.shop.msg="Adicionando o baralho…";G.shop.ok=true;render();
+  try{const r=await cloud({action:"get",slug:v},"deck");if((U&&U.id)!==id){G.gd=false;return}const dl=S.del||[];let n=0;(r.cards||[]).forEach((c,i)=>{if(c&&c.f&&c.b){const k=mk(String(c.f),String(c.b),r.title),x=v+"-"+i;if(!dl.includes(x)&&!S.cards.some(y=>y.id===x))k.id=x;S.cards.push(k);n++}});if(!n)throw 0;S.lib=S.lib||[];if(!S.lib.includes(v))S.lib.push(v);save();buildQ();G.shop.ok=true;G.shop.msg=pl(n,"cartão adicionado","cartões adicionados")+" à sua revisão."}catch(e){G.shop.ok=false;G.shop.msg=e&&e.msg||"Não foi possível adicionar agora."}G.gd=false;render();toast(G.shop.msg)},
 async logout(){await pushNow();const{error}=await sb.auth.signOut();G.cerr=!!error;G.cmsg=error?"Não foi possível sair agora. Confira a internet e tente de novo.":"";if(!error)G.sv="";render()},
 async syncnow(){G.cmsg="Sincronizando…";G.cerr=false;render();const ok=await sync();G.cerr=!ok;G.cmsg=ok?"Sincronizado.":"Não foi possível sincronizar agora. Seus dados continuam neste aparelho.";render()},
 async delacct(){if(!confirm("Apagar sua conta e todos os dados da nuvem? Isso não pode ser desfeito."))return;G.dmsg="";try{clearTimeout(_pt);_pt=0;await cloud({action:"delete"});delete S.own;U=null;save();await sb.auth.signOut();G.cmsg="Conta e dados da nuvem apagados.";G.cerr=false}catch(e){G.dmsg=(e&&e.msg)||"Não foi possível apagar agora. Tente de novo ou fale com o suporte."}render()},
-async genpdf(){if(G.busy||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok="";G.perr="";G.items=[];G.sel={};G.busy=true;
-  const all=[],sf=new Set();let tema="";const n=G.pdf.chunks.length;
+async genpdf(){if(G.busy||!G.pdf)return;G.deck=$("#gd").value.trim();G.pn=+$("#pn").value;G.ok=G.err=G.perr="";G.items=[];G.sel={};G.busy=true;
+  const all=[],sf=new Set(),ch=G.pdf.chunks;let tema="";const n=ch.length;
   try{for(let i=0;i<n;i++){G.pst=`Gerando cartões do trecho ${i+1} de ${n}…`;render();
-    const p=`Você é um assistente de estudo. Analise o trecho de um PDF de conteúdo abaixo.\n1) Identifique o tema principal em até 5 palavras.\n2) Crie exatamente ${G.pn} flashcards em português do Brasil sobre os conceitos mais importantes: uma ideia por cartão, pergunta objetiva na frente, resposta curta (até 2 frases) no verso, fiéis ao texto, sem repetir. Ignore sumário, cabeçalhos, rodapés e referências.\nResponda SOMENTE com JSON, sem texto extra: {"tema":"...","cards":[{"f":"pergunta","b":"resposta"}]}\n\nTRECHO:\n${G.pdf.chunks[i]}`;
-    const r=await aiCall(p),m=r.text.replace(/```json|```/g,"").match(/\{[\s\S]*\}/),o=JSON.parse(m[0]);
+    const p=`Você é um assistente de estudo. Analise o trecho de um PDF de conteúdo abaixo.\n1) Identifique o tema principal em até 5 palavras.\n2) Crie exatamente ${G.pn} flashcards em português do Brasil sobre os conceitos mais importantes: uma ideia por cartão, pergunta objetiva na frente, resposta curta (até 2 frases) no verso, fiéis ao texto, sem repetir. Ignore sumário, cabeçalhos, rodapés e referências.\nResponda SOMENTE com JSON, sem texto extra: {"tema":"...","cards":[{"f":"pergunta","b":"resposta"}]}\n\nTRECHO:\n${ch[i]}`;
+    const r=await aiCall(p);let o=pj(r.text);if(Array.isArray(o))o={cards:o};
     if(!tema&&o.tema)tema=String(o.tema);
     (o.cards||[]).forEach(x=>{if(x&&x.f&&x.b&&!sf.has(x.f)){sf.add(x.f);all.push({f:String(x.f),b:String(x.b)})}})}}
-  catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar.":emsg(e)}
-  G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
-addsel(){const dk=G.deck.trim();let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=c+" cartões adicionados. Já estão na sua revisão de hoje.";save();buildQ();render()},
-async gen(){if(G.busy)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok="";
+  catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.perr=all.length?"A geração parou antes do fim. Os cartões abaixo são os que deu para criar. "+emsg(e):emsg(e)}
+  if(!all.length&&!G.perr)G.perr=emsg(0);G.items=all;all.forEach((_,i)=>G.sel[i]=true);if(!G.deck&&tema)G.deck=tema;G.pst=tema?"Tema identificado: "+tema:"";G.busy=false;render()},
+addsel(){const dk=G.deck.trim();let c=0;G.items.forEach((x,i)=>{if(G.sel[i]){S.cards.push(mk(x.f,x.b,dk));c++}});G.items=[];G.sel={};G.ok=pl(c,"cartão adicionado","cartões adicionados")+". Já "+(c===1?"está":"estão")+" na sua revisão de hoje.";save();buildQ();render()},
+async gen(){if(G.busy)return;G.deck=$("#gd").value.trim();G.txt=$("#gt").value.trim();G.n=+$("#gn").value;G.ok=G.perr="";
   if(G.txt.length<3){G.err="Cole um texto ou escreva um tema.";render();return}
   G.busy=true;G.err="";G.items=[];render();
   const p=`Você cria flashcards de estudo em português do Brasil.\nCrie exatamente ${G.n} cartões a partir do material abaixo.\nRegras: cada cartão testa uma única ideia; a frente é uma pergunta objetiva; o verso é uma resposta curta (no máximo 2 frases); não repita conteúdo; seja fiel ao material. Se o material for só um tema, use conhecimento confiável e evite números e datas incertos.\nResponda SOMENTE com um array JSON, sem texto extra: [{\"f\":\"pergunta\",\"b\":\"resposta\"}]\n\nMATERIAL:\n${G.txt.slice(0,12000)}`;
-  try{const r=await aiCall(p);const m=r.text.replace(/```json|```/g,"").match(/\[[\s\S]*\]/);const a=JSON.parse(m[0]);
-    G.items=a.filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f),b:String(x.b)}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0}
+  try{const r=await aiCall(p);let a=pj(r.text);if(!Array.isArray(a))a=a&&a.cards||[];const sf=new Set();
+    G.items=a.filter(x=>x&&typeof x.f==="string"&&x.f.trim()&&x.b!=null&&String(x.b).trim()&&!sf.has(x.f.trim())&&sf.add(x.f.trim())).map(x=>({f:x.f.trim(),b:String(x.b).trim()}));G.sel={};G.items.forEach((_,i)=>G.sel[i]=true);if(!G.items.length)throw 0;
+    if(G.txt.length>12000)G.ok="Usei só os primeiros 12.000 caracteres do texto."}
   catch(e){if(!AIERR&&e&&!e.code)AIERR=(e.message||String(e)).slice(0,100)+" | Resposta da IA: "+LASTTXT.slice(0,150);G.err=emsg(e)}
   G.busy=false;render()},
 flip(){if(flip)return;const y=$(".fr").getBoundingClientRect().top;flip=true;anim="a-flip";render();
@@ -364,7 +374,7 @@ add(){const f=$("#nf").value.trim(),b=$("#nb").value.trim(),dk=$("#nd").value.tr
   if(!f||!b){msg="Preencha frente e verso.";render();return}
   S.cards.push(mk(f,b,dk));$("#nf").value=$("#nb").value="";save();msg="Cartão adicionado.";render()},
 bulk(){const dk=$("#nd").value.trim(),L=$("#bk").value.split("\n").map(l=>{const s=["\t","|",";"].find(x=>l.includes(x)),i=l.indexOf(s);return s?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[]}).filter(p=>p[0]&&p[1]);
-  L.forEach(p=>S.cards.push(mk(p[0],p[1],dk)));if(L.length)$("#bk").value="";save();msg=L.length?L.length+" cartões importados.":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
+  L.forEach(p=>S.cards.push(mk(p[0],p[1],dk)));if(L.length)$("#bk").value="";save();msg=L.length?pl(L.length,"cartão importado","cartões importados")+".":"Nenhuma linha válida. Use: pergunta | resposta.";render()},
 more(){const n=G.lim;G.lim+=100;fill();$(`#lst>div:nth-of-type(${n+1}) button`)?.focus()},
 // String: um backup importado antes desta versão pode ter deixado números nos cartões.
 edit(v){const o=G.ed,c=S.cards.find(x=>x.id===v);G.ed=c?{id:c.id,f:String(c.f??""),b:String(c.b??""),d:String(c.d??"")}:null;fill();if(c)$("#ef").focus();else if(o)back("edit",o.id)},
@@ -372,63 +382,75 @@ edsave(){const e=G.ed,c=e&&S.cards.find(x=>x.id===e.id),f=e&&e.f.trim(),b=e&&e.b
   if(c)Object.assign(c,{f,b,d:e.d.trim(),mt:Math.max(Date.now(),(c.mt||0)+1)});G.ed=null;save();render();if(e)back("edit",e.id)},
 del(v){if(!confirm("Excluir este cartão? Isso não pode ser desfeito."))return;const L=[...document.querySelectorAll("[data-a=del]")].map(b=>b.dataset.v),i=L.indexOf(v);S.cards=S.cards.filter(c=>c.id!==v);(S.del=S.del||[]).push(v);save();render();back("del",L[i+1]??L[i-1])},
 exp(){$("#bj").value=JSON.stringify(S);$("#bj").select()},
-imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;if(S.cards.length&&!confirm(U?"Os cartões da nuvem serão mantidos e juntados ao backup. Continuar?":"Importar substitui os cartões e o histórico deste aparelho. Continuar?"))return;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));const dl=S.del||[];S={cards:o.cards.filter(c=>c&&(c.id==null||/^[\w-]+$/.test(c.id))).map(c=>({...c,id:String(c.id??mk().id),f:String(c.f??""),b:String(c.b??""),d:String(c.d??""),...(dl.includes(String(c.id))?{id:mk().id}:{})})),del:dl,lib:S.lib,cons:S.cons,log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};$("#bj").value="";save();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
+imp(){try{const o=JSON.parse($("#bj").value);if(!Array.isArray(o.cards))throw 0;if(S.cards.length&&!confirm(U?"Os cartões da nuvem serão mantidos e juntados ao backup. Continuar?":"Importar substitui os cartões e o histórico deste aparelho. Continuar?"))return;const num=v=>+v||0,map=(x,g)=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,g(v)]));const dl=S.del||[];const N={cards:o.cards.filter(c=>c&&(c.id==null||/^[\w-]+$/.test(c.id))).map(c=>({...c,id:String(c.id??mk().id),f:String(c.f??""),b:String(c.b??""),d:String(c.d??""),ease:+c.ease||2.5,iv:+c.iv||0,rp:+c.rp||0,due:c.due!=null&&Number.isFinite(+c.due)?+c.due:day(),...(dl.includes(String(c.id))?{id:mk().id}:{})})),del:dl,lib:S.lib,cons:S.cons,log:map(o.log,v=>({r:num(v&&v.r),c:num(v&&v.c)})),focus:map(o.focus,num),cfg:S.cfg,own:S.own};
+  // Com conta, junta (como a confirmação promete): o que ainda não subiu e o que veio da nuvem continuam.
+  S=U?Object.assign(merge(S,N),{own:S.own}):N;$("#bj").value="";save();buildQ();msg="Backup importado.";render()}catch(e){msg="Backup inválido.";render()}}
 };
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT")A[t.dataset.a](t.dataset.v)});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.dataset&&t.dataset.a==="cdeck"){G.cd=t.value;G.lim=100;fill()}else if(t.id==="cor")A.color(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){AI.prov=t.value;AI.model=AIP[t.value].m;delete AI.fb;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";retime();save();render()}});
+// O 2º clique de um duplo clique num botão é ignorado (senão repete a ação: 2 cartões, 2 pedidos, 2 notas).
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&t.tagName!=="SELECT"&&!(e.detail>1&&t.tagName==="BUTTON"))A[t.dataset.a](t.dataset.v)});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="deck")A.deck(t.value);else if(t.dataset&&t.dataset.a==="cdeck"){G.cd=t.value;G.lim=100;fill()}else if(t.id==="cor")A.color(t.value);else if(t.id==="pf")loadPdf(t.files[0]);else if(t.id==="ap"){shown="";AI.prov=t.value;AI.model=AIP[t.value].m;delete AI.fb;saveAI();G.aimsg="";render()}else if(t.id==="rt"){S.cfg.time=t.value||"19:00";retime();save();if(document.activeElement!==t)render()}else if(t.id==="rl")save()});
 // Outra aba salvou: junta com o que está aqui, senão o próximo save apagaria o dela. Só da mesma conta.
 addEventListener("storage",e=>{if(e.key!==K||!e.newValue)return;const o=JSON.parse(e.newValue);if(o.own!==S.own)return;S=Object.assign(merge(S,o),{own:S.own});fixCfg();cfgWas=cfgKey();keepQ();render()});
-document.addEventListener("input",e=>{const k={ef:"f",eb:"b",ed:"d"}[e.target.id];if(k&&G.ed)G.ed[k]=e.target.value;if(e.target.id==="cq"){G.q=e.target.value;G.lim=100;fill()}if(e.target.id==="lq"){G.shop.q=e.target.value;fill()}if(e.target.id==="gd")G.deck=e.target.value;if(e.target.id==="gt")G.txt=e.target.value;if(e.target.id==="cor"){S.cfg.color=e.target.value;applyPrefs();save()}if(e.target.id==="rl"){S.cfg.rl=+e.target.value;applyPrefs();save()}});
+document.addEventListener("input",e=>{const k={ef:"f",eb:"b",ed:"d"}[e.target.id];if(k&&G.ed)G.ed[k]=e.target.value;if(e.target.id==="cq"){G.q=e.target.value;G.lim=100;fill()}if(e.target.id==="lq"){G.shop.q=e.target.value;fill()}if(e.target.id==="gd")G.deck=e.target.value;if(e.target.id==="gt")G.txt=e.target.value;if(e.target.id==="cor"){S.cfg.color=e.target.value;applyPrefs()}if(e.target.id==="rl"){S.cfg.rl=+e.target.value;applyPrefs()}});
 document.addEventListener("keydown",e=>{if(tab!=="rev"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!queue.length||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(!flip&&(e.key===" "||e.key==="Enter")&&!e.target.closest("button,a")){e.preventDefault();A.flip()}
-  else if(flip&&"1234".includes(e.key)&&e.key)grade(+e.key-1)});
+  else if(flip&&"1234".includes(e.key)&&e.key&&(e.target.tagName==="BODY"||e.target.closest(".card,.gr")))grade(+e.key-1)});
 buildQ();render();
 let AIERR="",LASTTXT="";
 const AIP={cloud:{n:"Kings Study (sem chave)",m:""},anthropic:{n:"Anthropic (Claude)",m:"claude-sonnet-5-5"},openai:{n:"OpenAI (ChatGPT)",m:"gpt-4o-mini"},gemini:{n:"Google Gemini",m:"gemini-3.8-flash",fb:"gemini-flash-lite-latest"},openrouter:{n:"OpenRouter (vários modelos)",m:"openai/gpt-4o-mini"},custom:{n:"Outra (compatível com OpenAI, Groq, Ollama…)",m:""}};
 let AI={prov:"anthropic",model:"claude-sonnet-5-5",url:"",keys:{}};
-try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o&&!AI.keys.anthropic)AI.keys.anthropic=o}catch(e){}
+try{const a=JSON.parse(localStorage.getItem("ks_ai")||"null");if(a)AI=Object.assign(AI,a);const o=localStorage.getItem("ks_key");if(o){if(!AI.keys.anthropic)AI.keys.anthropic=o;localStorage.setItem("ks_ai",JSON.stringify(AI));localStorage.removeItem("ks_key")}}catch(e){}
 if(sb&&!localStorage.getItem("ks_ai"))AI.prov="cloud";
 const saveAI=()=>{try{localStorage.setItem("ks_ai",JSON.stringify(AI))}catch(e){}};
-var _pt;
+var _pt,_ls=0;
 // _pt pendente: algo mudou durante o envio e ainda vai subir.
 function saved(ok){G.sv=ok?(_pt?"Salvando na nuvem…":"Tudo salvo na nuvem às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"."):"Ainda não salvo na nuvem. O app tenta de novo na próxima alteração.";const e=$("#sv");if(e)e.textContent=G.sv;return ok}
 // Dados deste aparelho que são de outra conta ficam guardados à parte, nunca entram na conta atual.
-function claim(){const o=S.own;if(o===U.id){if(tab==="loja"&&!G.shop.busy&&!G.shop.decks.length)loadShop();return}CL={plan:"",used:0,limit:0};Object.assign(G.shop,{decks:[],q:"",msg:""});if(o){localStorage.setItem(K+"_"+o,JSON.stringify(S));S=Object.assign({cards:[],log:{},focus:{},cfg:{...S.cfg,mt:0}},JSON.parse(localStorage.getItem(K+"_"+U.id)||"{}"));fixCfg();cfgWas=cfgKey();G.ed=null;G.lim=100;G.q=G.cd="";ses={ok:0,no:0};buildQ()}S.own=U.id;if(tab==="loja")loadShop()}
-async function pushNow(){clearTimeout(_pt);_pt=0;const id=U&&U.id;if(!sb||!id)return false;
-  try{const{data:r,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(error)return saved(false);if(!U||U.id!==id||S.own!==id)return false;
-    const w=await sb.from("user_data").upsert({user_id:id,data:r&&r.data?merge(S,r.data):S,updated_at:new Date().toISOString()});return saved(!(w&&w.error))}catch(e){return saved(false)}}
+function claim(){const o=S.own;if(o===U.id){if(tab==="loja"&&!G.shop.busy&&!G.shop.decks.length)loadShop();return}CL={plan:"",used:0,limit:0};Object.assign(G.shop,{decks:[],q:"",msg:""});if(o){localStorage.setItem(K+"_"+o,JSON.stringify(S));S=Object.assign({cards:[],log:{},focus:{},cfg:{...S.cfg,mt:0}},JSON.parse(localStorage.getItem(K+"_"+U.id)||"{}"));fixCfg();cfgWas=cfgKey();G.ed=null;G.lim=100;G.q=G.cd="";ses={ok:0,no:0};Object.assign(G,{items:[],sel:{},txt:"",deck:"",pst:"",perr:"",err:"",ok:"",pdf:null});msg="";buildQ()}
+  // Sem dono (saiu antes): junta o que esta conta deixou guardado ao sair (inclusive o que não chegou a subir).
+  else{const st=localStorage.getItem(K+"_"+U.id);if(st){S=Object.assign(merge(S,JSON.parse(st)),{cfg:S.cfg});fixCfg();cfgWas=cfgKey();keepQ()}}S.own=U.id;if(tab==="loja")loadShop()}
+// Saiu da conta: os dados dela ficam guardados à parte (voltam ao entrar) e o aparelho fica sem conta, vazio.
+function out(){if(!S.own)return;try{localStorage.setItem(K+"_"+S.own,JSON.stringify(S))}catch(e){return}S={cards:[],log:{},focus:{},cfg:S.cfg};G.ed=null;G.q=G.cd="";ses={ok:0,no:0};Object.assign(G,{items:[],sel:{},txt:"",deck:"",pst:"",perr:"",err:"",ok:"",pdf:null});msg="";save();buildQ()}
+// pre: a linha que o sync() acabou de baixar (evita baixar de novo).
+async function pushNow(pre){clearTimeout(_pt);_pt=0;const id=U&&U.id;if(!sb||!id)return false;
+  try{const{data:r,error}=pre!==undefined?{data:pre}:await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(error)return saved(false);if(!U||U.id!==id||S.own!==id)return false;
+    const w=await sb.from("user_data").upsert({user_id:id,data:r&&r.data?merge(S,r.data):S,updated_at:new Date().toISOString()});
+    if(w&&w.error&&w.error.code==="23514"){G.sv="Seus dados passaram do limite de 5 MB da nuvem e não estão sendo salvos lá. Exporte um backup em Cartões e apague cartões que não usa.";toast(G.sv);const e=$("#sv");if(e)e.textContent=G.sv;return false}
+    return saved(!(w&&w.error))}catch(e){return saved(false)}}
 // No máximo um envio a cada 30 s (cada um baixa e sobe tudo); ao esconder a página, envia o que falta.
 function push(){if(!sb||!U||_pt)return;_pt=setTimeout(pushNow,30000);G.sv="Salvando na nuvem…";const e=$("#sv");if(e)e.textContent=G.sv}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh();else if(_pt)pushNow()});
+// Voltou à página: também puxa a nuvem (o outro aparelho pode ter mudado algo), no máximo 1 vez por minuto.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){fresh();if(U&&ready&&Date.now()-_ls>6e4)sync()}else if(_pt)pushNow()});
 addEventListener("pageshow",e=>{if(e.persisted)fresh()});
 // Voltou da página de pagamento. Não afirma que foi pago (Pix pode demorar): diz onde a compra aparece.
 function bought(){let v;try{v=sessionStorage.getItem("ks_buy");sessionStorage.removeItem("ks_buy")}catch(e){}if(!v||!U)return false;
-  A.tab("conta");G.shop.msg=G.cmsg="Se você pagou, a compra aparece aqui em instantes. Não pague de novo.";G.shop.ok=true;G.cerr=false;render();toast(G.cmsg);return true}
+  A.tab("conta");G.cmsg="Se você pagou, a compra aparece aqui em instantes. Não pague de novo.";G.cerr=false;render();toast(G.cmsg);[5,15,40].forEach(s=>setTimeout(()=>usage().then(render),s*1e3));return true}
 // Voltou ao app: relê o que foi liberado e tira só o "Abrindo o pagamento…"; os outros avisos ficam.
-async function fresh(){if(!sb||!U||!ready||G.rec||bought()||tab!=="loja"&&tab!=="conta")return;const o="Abrindo o pagamento…",k=G.shop.msg===o?"":G.shop.msg,ok=G.shop.ok;if(G.cmsg===o)G.cmsg="";
+async function fresh(){if(!sb||!U||!ready||G.rec||bought()||tab!=="loja"&&tab!=="conta")return;const k=G.shop.msg,ok=G.shop.ok;if(G.cmsg==="Abrindo o pagamento…")G.cmsg="";
   await usage();if(tab!=="loja"){render();return}loadShop();G.shop.msg=k;G.shop.ok=ok}
-async function sync(){if(!sb||!U)return false;const id=U.id;let ok=false;
+async function sync(){if(!sb||!U)return false;const id=U.id;let ok=false;_ls=Date.now();
   try{claim()}catch(e){U=null;toast("Sem espaço para guardar os dados da outra conta neste aparelho. Você foi desconectado e nada foi misturado.");await sb.auth.signOut();render();return false}
   try{const{data,error}=await sb.from("user_data").select("data").eq("user_id",id).maybeSingle();if(!U||U.id!==id)return false;
-    if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;keepQ();render();save();ok=await pushNow()}}catch(e){}
+    if(!error){if(data&&data.data){S=merge(S,data.data);fixCfg();cfgWas=cfgKey();retime()}S.own=id;keepQ();render();save();ok=await pushNow(data||null)}}catch(e){}
   saved(ok);await usage();render();bought();return ok}
 async function cloud(body,fn="ai"){const{data}=await sb.auth.getSession(),t=data.session&&data.session.access_token;if(!t)throw{code:"not_granted",msg:"Entre na sua conta para continuar."};
   const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/"+fn,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t,apikey:CFG.SUPABASE_KEY},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok){AIERR=r.status+" "+(j.error||"");throw{code:"err",msg:j.error}}return j}
-async function loadShop(){if(!sb||!U)return;G.shop.busy=true;G.shop.msg="";G.shop.ok=false;render();
-  try{const r=await cloud({action:"list"},"deck");G.shop.decks=r.decks||[]}catch(e){G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
+async function loadShop(){if(!sb||!U)return;const id=U.id,me=()=>U&&U.id===id;G.shop.busy=true;G.shop.msg="";G.shop.ok=false;render();
+  try{const r=await cloud({action:"list"},"deck");if(me())G.shop.decks=r.decks||[]}catch(e){if(me())G.shop.msg="Não foi possível carregar a loja."}G.shop.busy=false;render()}
 // Plano grátis, sem cota de IA (a cota vem do servidor).
 const noAI=()=>CL.plan==="free"&&!CL.limit,PLAN={free:"grátis",ia:"IA",pro:"Completo"};
-async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,pay:r.pay}}catch(e){}}
+async function usage(){try{const r=await cloud({action:"usage"});CL={plan:r.plan,used:r.used,limit:r.limit,until:r.pro_until,prices:r.prices,bonus:r.bonus||0,stripe:r.stripe,pay:r.pay}}catch(e){CL.off=!CL.plan}}
 function proBox(){const pr=CL.prices||{},b=(v,t,x,c="")=>pr[v]?`<button ${c}data-a="buy" data-v="${v}">${t} R$ ${Number(pr[v]).toFixed(2).replace(".",",")} (${x})</button>`:"";
-  const plano=(t,d,m,x)=>`<p style="margin:8px 0 0"><b>${t}</b></p><p class="mut" style="margin:0">${d}</p>${b(m,"Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b(x,"30 dias","Pix ou cartão")}`;
+  // Sem preço deste plano (secret faltando), o plano some. Mensal do plano já ativo some: assinar agora faria os dias que faltam correrem junto.
+  const plano=(t,d,m,x,on)=>pr[m]||pr[x]?`<p style="margin:8px 0 0"><b>${t}</b></p><p class="mut" style="margin:0">${d}</p>${on?"":b(m,"Assinar mensal","cartão, renova sozinho","class=\"pri\" ")}${b(x,"30 dias","Pix ou cartão")}`:"",ads=!!CFG.ADSENSE_CLIENT;
   return `<div class="f"><h2>Planos</h2><p class="mut" style="margin:0">${CL.plan==="ia"||CL.plan==="pro"?`Seu plano: ${PLAN[CL.plan]}${CL.until?`, ativo até ${new Date(CL.until).toLocaleDateString("pt-BR")}`:""}. `:""}${CL.pay?"Pagamento seguro pelo Stripe.":""}</p>
-  ${CL.plan==="pro"?"":plano("IA","Gere cartões com IA, com limite mensal. Continua com anúncios.","ia_mensal","ia")}${plano("Completo","IA, sem anúncios e todos os baralhos da Loja.","mensal","mes")}${Object.keys(pr).length||!CL.plan?"":`<p class="mut" style="margin:0">As compras dos planos não estão disponíveis agora.</p>`}${CL.stripe?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
+  ${CL.plan==="pro"?"":plano("IA","Gere cartões com IA, com limite mensal."+(ads?" Continua com anúncios.":""),"ia_mensal","ia",CL.plan==="ia")}${CL.plan==="pro"&&!CL.until?"":plano("Completo",(ads?"IA, sem anúncios e":"IA e")+" todos os baralhos da Loja.","mensal","mes",CL.plan==="pro")}${Object.keys(pr).length||!CL.plan?"":`<p class="mut" style="margin:0">As compras dos planos não estão disponíveis agora.</p>`}${CL.stripe?`<button data-a="portal">Gerenciar assinatura do Stripe</button>`:""}</div>`}
 const cerr=e=>/rate limit/i.test(e.message)?"Muitos e-mails enviados agora. Espere até uma hora e tente de novo.":/invalid login/i.test(e.message)?"E-mail ou senha incorretos.":/already|registered/i.test(e.message)?"Este e-mail já tem conta. Use Entrar.":"Não foi possível concluir. "+e.message;
 function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
   const top=`<select id="ap" aria-label="Provedor" style="margin:0">${Object.keys(P).filter(k=>k!=="cloud"||sb).map(k=>`<option value="${k}" ${k===pv?"selected":""}>${P[k].n}</option>`).join("")}</select>`;
-  if(cl)return `<div class="f"><h2>Sua IA</h2>${top}<p class="mut" style="margin:0">${U?noAI()?`A IA incluída faz parte dos planos pagos, na aba Conta. ${CL.bonus?`Você ainda tem ${pl(CL.bonus,"crédito avulso","créditos avulsos")} para usar.`:"Você também pode usar sua própria chave: escolha outro provedor acima."}`:`IA incluída na sua conta: ${CL.used} de ${CL.limit||"–"} gerações neste mês (plano ${PLAN[CL.plan]||"grátis"}). Cada trecho de PDF conta como uma geração.`:"A IA incluída faz parte dos planos pagos: entre na aba Entrar. Você também pode usar sua própria chave: escolha outro provedor acima."}</p></div>`;
+  if(cl)return `<div class="f"><h2>Sua IA</h2>${top}<p class="mut" style="margin:0">${U?noAI()?`A IA incluída faz parte dos planos pagos, na aba Conta. ${CL.bonus?`Você ainda tem ${pl(CL.bonus,"crédito avulso","créditos avulsos")} para usar.`:"Você também pode usar sua própria chave: escolha outro provedor acima."}`:!CL.plan?(CL.off?"Não foi possível ler seu plano agora. Toque em Sincronizar agora, na aba Conta.":"Lendo seu plano…"):`IA incluída na sua conta: ${CL.used} de ${CL.limit||"–"} gerações neste mês (plano ${PLAN[CL.plan]||"grátis"}). Cada trecho de PDF conta como uma geração.`:"A IA incluída faz parte dos planos pagos: entre na aba Entrar. Você também pode usar sua própria chave: escolha outro provedor acima."}</p></div>`;
   const ok=!!(AI.keys[pv]||pv==="custom");
   return `<div class="f"><h2>Sua IA</h2>${top}
   <input id="am" placeholder="Modelo (ex.: ${esc(P[pv].m||"nome do modelo")})" value="${esc(AI.model)}" aria-label="Modelo">
@@ -436,7 +458,7 @@ function aiBlock(){const P=AIP,pv=AI.prov,cl=pv==="cloud";
   ${pv==="custom"?`<input id="au" placeholder="Endereço base (ex.: https://api.groq.com/openai/v1)" value="${esc(AI.url||"")}" aria-label="Endereço base">`:""}
   <input id="ak" type="password" autocomplete="off" placeholder="${AI.keys[pv]?"Chave salva neste aparelho (deixe vazio para manter)":"Chave da API"+(pv==="custom"?" (opcional)":"")}" aria-label="Chave da API">
   <div class="row"><button class="pri" data-a="saveai">Salvar</button><button data-a="delkey">Apagar chave</button></div>
-  <p class="mut" style="margin:0">${ok?"Pronto para gerar cartões.":"Informe a chave para usar a IA."} A chave fica só neste aparelho.</p><p class="ok">${esc(G.aimsg||"")}</p></div>`}
+  <p class="mut" style="margin:0">${ok?"Pronto para gerar cartões.":"Informe a chave para usar a IA."} A chave fica só neste aparelho.</p><p class="ok" aria-live="polite">${esc(G.aimsg||"")}</p></div>`}
 async function aiOnce(p,mm){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m0=(mm||AIP[pv].m||"").trim(),m=pv==="gemini"?m0.replace(/^models\//i,"").replace(/\s+/g,"-").toLowerCase():m0;
   if(!key&&pv!=="custom")throw{code:"not_granted"};
   if(pv==="custom"&&!AI.url)throw{code:"err"};
@@ -446,12 +468,13 @@ async function aiOnce(p,mm){AIERR="";const pv=AI.prov,key=AI.keys[pv]||"",m0=(mm
   else{url=(pv==="openai"?"https://api.openai.com/v1":pv==="openrouter"?"https://openrouter.ai/api/v1":AI.url.replace(/\/+$/,""))+"/chat/completions";if(key)h.authorization="Bearer "+key;b={model:m,messages:[{role:"user",content:p}]};pick=j=>j.choices[0].message.content}
   let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(b)})}catch(e){AIERR="Sem conexão com o provedor (internet, endereço ou bloqueio do navegador).";throw{code:"net",retry:true}}
   if(!r.ok){let d="";try{const e=await r.json();d=(e.error&&(e.error.message||e.error))||""}catch(x){}AIERR=r.status+" "+String(d).slice(0,160)+" [modelo usado: "+m+"]";if(r.status===401||r.status===403||(r.status===400&&/api key|API_KEY/i.test(d)))throw{code:"not_granted"};if(r.status===429)throw{code:"rate_limited"};throw{code:"err",retry:r.status>=500}}
-  const j=await r.json(),t=pick(j);LASTTXT=t;return{text:t}}
-async function aiCall(p){if(AI.prov==="cloud"){if(!sb)throw{code:"err"};const j=await cloud({prompt:p});CL.used=j.used;CL.limit=j.limit;return{text:j.text}}const pv=AI.prov,fb=AI.fb!==undefined?AI.fb:(AIP[pv].fb||""),ms=[AI.model||AIP[pv].m];if(fb&&fb!==ms[0])ms.push(fb);let last;
-  for(const m of ms){for(let t=0;t<3;t++){try{return await aiOnce(p,m)}catch(e){last=e;if(!(e&&e.retry))throw e;if(t<2)await new Promise(r=>setTimeout(r,2500*(t+1)))}}}
+  const j=await r.json(),t=String(pick(j)??"");LASTTXT=t;return{text:t}}
+async function aiCall(p){AIERR="";LASTTXT="";if(AI.prov==="cloud"){if(!sb)throw{code:"err"};const j=await cloud({prompt:p});CL.used=j.used;CL.limit=j.limit;if(j.bonus!=null)CL.bonus=j.bonus;LASTTXT=String(j.text??"");return{text:LASTTXT}}const pv=AI.prov,fb=AI.fb!==undefined?AI.fb:(AIP[pv].fb||""),ms=[AI.model||AIP[pv].m];if(fb&&fb!==ms[0])ms.push(fb);let last;
+  for(const m of ms){for(let t=0;t<3;t++){try{return await aiOnce(p,m)}catch(e){last=e;if(!(e&&e.retry)){if(e&&(e.code==="err"||e.code==="rate_limited"))break;throw e}if(t<2)await new Promise(r=>setTimeout(r,2500*(t+1)))}}}
   throw last}
-if(sb){sb.auth.getSession().then(({data})=>{ready=true;U=data.session?data.session.user:null;if(U)sync();else render()});
-  sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){G.rec=true;tab="conta";setTimeout(render)}const n=s?s.user:null;if((n&&n.id)!==(U&&U.id)){U=n;if(U)sync();else render()}})}
+// A sessão salva também dispara onAuthStateChange ao abrir: se já é a mesma pessoa, não sincroniza de novo.
+if(sb){sb.auth.getSession().then(({data})=>{ready=true;const n=data.session?data.session.user:null;if(n&&U&&U.id===n.id)return render();U=n;if(U)sync();else render()});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){G.rec=true;tab="conta";setTimeout(render)}const n=s?s.user:null;if((n&&n.id)!==(U&&U.id)){U=n;if(U)sync();else{out();render()}}})}
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
