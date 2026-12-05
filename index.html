@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>try{var c=(JSON.parse(localStorage.getItem("kingsstudy1"))||{}).cfg||{},t=c.theme||"auto",r=document.documentElement;r.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):t;if(c.read){r.dataset.read="1";if(c.gray)r.dataset.gray="1";if(c.sans)r.dataset.sans="1";r.style.setProperty("--fs",Math.min(150,Math.max(90,+c.fs||100))/100)}r.style.setProperty("--rl",Math.min(50,c.rl==null?50:c.rl)*.006)}catch(e){}</script>
 <style>
-/* Unslop (por @heydamir, CC BY 4.0) · direção: fichário de estudo, constante e atento · moldura neutra grafite, a cor do usuário só como destaque · momento: a ficha pautada da revisão e o gráfico de revisões · assinatura: a linha vermelha de margem (ficha e aba ativa)
+/* Unslop (por @heydamir, CC BY 4.0) · direção: fichário de estudo, constante e atento · moldura neutra grafite, a cor do usuário só como destaque · momento: a ficha pautada da revisão e o gráfico de revisões · assinatura: a linha vermelha horizontal da ficha (na ficha e sublinhando a aba ativa)
  * Hallmark · shape: app screen · genre: editorial · theme: Garden (by request, palette overridden: the user's own brand colour, red #d60000 by default, navy ink, blue and green as supporting hues) · redesign: full
  * nav: side panel in the brand colour on desktop, sticky scrolling tabs on phones · signature: the review pile, the question on a white card with the next cards showing under it · states: hover, focus, active, disabled, on
  * axes: light/roman-serif/chromatic-user · posture: committed · contrast: pass · v2.0.0 */
@@ -155,7 +155,7 @@ main>p.mut+.f,main>h2+.f{margin-top:16px}
 nav{flex-direction:column;position:static;background:none;border:0;padding:0 12px 24px;overflow:visible;gap:0}
 nav button{border:0;border-radius:8px;text-align:left;padding:8px 12px;min-height:40px;color:var(--mut)}
 nav button:hover{background:var(--paper-2);color:var(--ink)}
-nav button.on{background:var(--surf);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc),0 0 0 1px var(--rule)}
+nav button.on{background:var(--surf);color:var(--ink);box-shadow:0 0 0 1px var(--rule);text-decoration:underline 2px var(--acc);text-underline-offset:6px}
 nav :focus-visible{outline-offset:-4px}
 main,#ad{max-width:none;margin:0 0 0 264px;padding-inline:max(40px,calc((100% - 264px - 760px)/2))}main{padding-top:48px}
 #ts{left:280px}
